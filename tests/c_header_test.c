@@ -49,6 +49,26 @@ int32_t perlin_call(uint32_t op, const void* in, uint32_t in_len, void* out, uin
 }
 
 int main(void) {
+    // The generated raw helpers must preserve bytes and zero-fill failed reads.
+    {
+        const uint8_t input[5] = {0, 0x12, 0xFF, 0x80, 0x34};
+        uint8_t storage[5] = {0};
+        uint8_t decoded[5] = {0};
+        perlin_writer raw_w = perlin_writer_make(storage, sizeof storage);
+        perlin_w_raw(&raw_w, input, sizeof input);
+        CHECK(!raw_w.overflow && raw_w.len == sizeof input);
+        CHECK(memcmp(storage, input, sizeof input) == 0);
+        perlin_reader raw_r = perlin_reader_make(storage, sizeof storage);
+        perlin_r_raw(&raw_r, decoded, sizeof decoded);
+        CHECK(!raw_r.failed && raw_r.p == raw_r.end);
+        CHECK(memcmp(decoded, input, sizeof input) == 0);
+        memset(decoded, 0xFF, sizeof decoded);
+        perlin_r_raw(&raw_r, decoded, sizeof decoded);
+        CHECK(raw_r.failed);
+        for (size_t i = 0; i < sizeof decoded; ++i) CHECK(decoded[i] == 0);
+        perlin_w_raw(&raw_w, input, 1);
+        CHECK(raw_w.overflow && raw_w.len == sizeof input);
+    }
     static uint8_t memory[1 << 16];
     perlin_arena a = perlin_arena_make(memory, sizeof memory);
 

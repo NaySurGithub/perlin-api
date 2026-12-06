@@ -169,6 +169,15 @@ class CGen:
 PRELUDE = r'''#include <stddef.h>
 #include <stdint.h>
 
+#if !defined(_MSC_VER) && (defined(__clang__) || defined(__GNUC__))
+#define PERLIN_ABI_MEMCPY __builtin_memcpy
+#define PERLIN_ABI_MEMSET __builtin_memset
+#else
+#include <string.h>
+#define PERLIN_ABI_MEMCPY memcpy
+#define PERLIN_ABI_MEMSET memset
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -225,16 +234,16 @@ static inline void perlin_w_raw(perlin_writer* w, const void* p, uint32_t n) {
         return;
     }
     if (n)
-        __builtin_memcpy(w->data + w->len, p, n);
+        PERLIN_ABI_MEMCPY(w->data + w->len, p, n);
     w->len += n;
 }
 static inline void perlin_r_raw(perlin_reader* r, void* out, uint32_t n) {
     if (r->failed || (size_t)(r->end - r->p) < n) {
         r->failed = 1;
-        __builtin_memset(out, 0, n);
+        PERLIN_ABI_MEMSET(out, 0, n);
         return;
     }
-    __builtin_memcpy(out, r->p, n);
+    PERLIN_ABI_MEMCPY(out, r->p, n);
     r->p += n;
 }
 #define PERLIN_SCALAR_CODEC(tag, type) \
@@ -410,7 +419,7 @@ def generate(api):
         out.append(f'static inline void perlin_read_{s.name}(perlin_reader* r, Perlin{s.name}* v, perlin_arena* a) {{')
         out.append('    (void)r;')
         out.append('    (void)a;')
-        out.append('    __builtin_memset(v, 0, sizeof *v);')
+        out.append('    PERLIN_ABI_MEMSET(v, 0, sizeof *v);')
         for f in s.fields:
             out += ['    ' + l for l in g.read_expr(f.type, 'v->' + f.name)]
         out.append('}')
@@ -454,5 +463,5 @@ def generate(api):
         out.append(f'    perlin_read_{ev.payload.name}(&rb_, out, a);')
         out.append('    return rb_.failed ? -3 : 0;')
         out.append('}')
-    out += ['', '#ifdef __cplusplus', '}', '#endif', '', '#endif', '']
+    out += ['', '#undef PERLIN_ABI_MEMCPY', '#undef PERLIN_ABI_MEMSET', '', '#ifdef __cplusplus', '}', '#endif', '', '#endif', '']
     return {'sdk/perlin_abi.h': '\n'.join(out)}

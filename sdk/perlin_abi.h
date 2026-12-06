@@ -4,6 +4,15 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#if !defined(_MSC_VER) && (defined(__clang__) || defined(__GNUC__))
+#define PERLIN_ABI_MEMCPY __builtin_memcpy
+#define PERLIN_ABI_MEMSET __builtin_memset
+#else
+#include <string.h>
+#define PERLIN_ABI_MEMCPY memcpy
+#define PERLIN_ABI_MEMSET memset
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -60,16 +69,16 @@ static inline void perlin_w_raw(perlin_writer* w, const void* p, uint32_t n) {
         return;
     }
     if (n)
-        __builtin_memcpy(w->data + w->len, p, n);
+        PERLIN_ABI_MEMCPY(w->data + w->len, p, n);
     w->len += n;
 }
 static inline void perlin_r_raw(perlin_reader* r, void* out, uint32_t n) {
     if (r->failed || (size_t)(r->end - r->p) < n) {
         r->failed = 1;
-        __builtin_memset(out, 0, n);
+        PERLIN_ABI_MEMSET(out, 0, n);
         return;
     }
-    __builtin_memcpy(out, r->p, n);
+    PERLIN_ABI_MEMCPY(out, r->p, n);
     r->p += n;
 }
 #define PERLIN_SCALAR_CODEC(tag, type) \
@@ -5879,7 +5888,7 @@ static inline void perlin_write_Item(perlin_writer* w, const PerlinItem* v) {
 static inline void perlin_read_Item(perlin_reader* r, PerlinItem* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->count = (int32_t)perlin_r_i32(r);
     v->aux = (int32_t)perlin_r_i32(r);
@@ -5934,7 +5943,7 @@ static inline void perlin_write_PlayerState(perlin_writer* w, const PerlinPlayer
 static inline void perlin_read_PlayerState(perlin_reader* r, PerlinPlayerState* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->runtimeId = (uint64_t)perlin_r_u64(r);
     v->uniqueId = (int64_t)perlin_r_i64(r);
     v->name = perlin_r_str(r);
@@ -5986,7 +5995,7 @@ static inline void perlin_write_Effect(perlin_writer* w, const PerlinEffect* v) 
 static inline void perlin_read_Effect(perlin_reader* r, PerlinEffect* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (PerlinEffectId)perlin_r_i32(r);
     v->amplifier = (int32_t)perlin_r_i32(r);
     v->ticks = (int32_t)perlin_r_i32(r);
@@ -6010,7 +6019,7 @@ static inline void perlin_write_Inventory(perlin_writer* w, const PerlinInventor
 static inline void perlin_read_Inventory(perlin_reader* r, PerlinInventory* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     for (uint32_t i_ = 0; i_ < 36; i_++) {
         perlin_read_Item(r, &v->slots[i_], a);
     }
@@ -6033,7 +6042,7 @@ static inline void perlin_write_Attribute(perlin_writer* w, const PerlinAttribut
 static inline void perlin_read_Attribute(perlin_reader* r, PerlinAttribute* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->min = (float)perlin_r_f32(r);
     v->value = (float)perlin_r_f32(r);
@@ -6083,7 +6092,7 @@ static inline void perlin_write_Entity(perlin_writer* w, const PerlinEntity* v) 
 static inline void perlin_read_Entity(perlin_reader* r, PerlinEntity* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->runtimeId = (uint64_t)perlin_r_u64(r);
     v->uniqueId = (int64_t)perlin_r_i64(r);
     v->type = perlin_r_str(r);
@@ -6133,7 +6142,7 @@ static inline void perlin_write_PlayerEntry(perlin_writer* w, const PerlinPlayer
 static inline void perlin_read_PlayerEntry(perlin_reader* r, PerlinPlayerEntry* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->uuid = perlin_r_str(r);
     v->name = perlin_r_str(r);
     v->uid = (int64_t)perlin_r_i64(r);
@@ -6160,7 +6169,7 @@ static inline void perlin_write_WorldState(perlin_writer* w, const PerlinWorldSt
 static inline void perlin_read_WorldState(perlin_reader* r, PerlinWorldState* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
     v->difficulty = (PerlinDifficulty)perlin_r_i32(r);
     v->worldGameMode = (PerlinGameMode)perlin_r_i32(r);
@@ -6189,7 +6198,7 @@ static inline void perlin_write_BlockInfo(perlin_writer* w, const PerlinBlockInf
 static inline void perlin_read_BlockInfo(perlin_reader* r, PerlinBlockInfo* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->loaded = (uint8_t)perlin_r_u8(r);
     v->runtimeId = (uint32_t)perlin_r_u32(r);
     v->name = perlin_r_str(r);
@@ -6212,7 +6221,7 @@ static inline void perlin_write_BlockProps(perlin_writer* w, const PerlinBlockPr
 static inline void perlin_read_BlockProps(perlin_reader* r, PerlinBlockProps* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->known = (uint8_t)perlin_r_u8(r);
     v->hardness = (float)perlin_r_f32(r);
     v->tool = (PerlinTool)perlin_r_u8(r);
@@ -6242,7 +6251,7 @@ static inline void perlin_write_BlockEntityInfo(perlin_writer* w, const PerlinBl
 static inline void perlin_read_BlockEntityInfo(perlin_reader* r, PerlinBlockEntityInfo* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->present = (uint8_t)perlin_r_u8(r);
     v->id = perlin_r_str(r);
     v->color = (int32_t)perlin_r_i32(r);
@@ -6269,7 +6278,7 @@ static inline void perlin_write_BreakState(perlin_writer* w, const PerlinBreakSt
 static inline void perlin_read_BreakState(perlin_reader* r, PerlinBreakState* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->active = (uint8_t)perlin_r_u8(r);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
@@ -6293,7 +6302,7 @@ static inline void perlin_write_RayHit(perlin_writer* w, const PerlinRayHit* v) 
 static inline void perlin_read_RayHit(perlin_reader* r, PerlinRayHit* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->hit = (uint8_t)perlin_r_u8(r);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
@@ -6317,7 +6326,7 @@ static inline void perlin_write_AimState(perlin_writer* w, const PerlinAimState*
 static inline void perlin_read_AimState(perlin_reader* r, PerlinAimState* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->kind = (PerlinAimKind)perlin_r_i32(r);
     perlin_read_RayHit(r, &v->block, a);
     v->entity = (uint64_t)perlin_r_u64(r);
@@ -6347,7 +6356,7 @@ static inline void perlin_write_ScreenState(perlin_writer* w, const PerlinScreen
 static inline void perlin_read_ScreenState(perlin_reader* r, PerlinScreenState* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->guiWidth = (int32_t)perlin_r_i32(r);
     v->guiHeight = (int32_t)perlin_r_i32(r);
     v->guiScale = (int32_t)perlin_r_i32(r);
@@ -6379,7 +6388,7 @@ static inline void perlin_write_Meta(perlin_writer* w, const PerlinMeta* v) {
 static inline void perlin_read_Meta(perlin_reader* r, PerlinMeta* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->apiVersion = (uint32_t)perlin_r_u32(r);
     v->gameVersion = perlin_r_str(r);
     v->plugin = perlin_r_str(r);
@@ -6403,7 +6412,7 @@ static inline void perlin_write_InputOverrideState(perlin_writer* w, const Perli
 static inline void perlin_read_InputOverrideState(perlin_reader* r, PerlinInputOverrideState* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->forward = (float)perlin_r_f32(r);
     v->strafe = (float)perlin_r_f32(r);
     v->jump = (uint8_t)perlin_r_u8(r);
@@ -6429,7 +6438,7 @@ static inline void perlin_write_CameraControlState(perlin_writer* w, const Perli
 static inline void perlin_read_CameraControlState(perlin_reader* r, PerlinCameraControlState* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->roll = (float)perlin_r_f32(r);
     v->fovAdd = (float)perlin_r_f32(r);
     v->fovSet = (float)perlin_r_f32(r);
@@ -6460,7 +6469,7 @@ static inline void perlin_write_CameraInfo(perlin_writer* w, const PerlinCameraI
 static inline void perlin_read_CameraInfo(perlin_reader* r, PerlinCameraInfo* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
     v->z = (double)perlin_r_f64(r);
@@ -6485,7 +6494,7 @@ static inline void perlin_write_WorldPoint(perlin_writer* w, const PerlinWorldPo
 static inline void perlin_read_WorldPoint(perlin_reader* r, PerlinWorldPoint* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
     v->z = (double)perlin_r_f64(r);
@@ -6501,7 +6510,7 @@ static inline void perlin_write_ScreenPoint(perlin_writer* w, const PerlinScreen
 static inline void perlin_read_ScreenPoint(perlin_reader* r, PerlinScreenPoint* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (float)perlin_r_f32(r);
     v->y = (float)perlin_r_f32(r);
     v->depth = (float)perlin_r_f32(r);
@@ -6521,7 +6530,7 @@ static inline void perlin_write_MotionRequest(perlin_writer* w, const PerlinMoti
 static inline void perlin_read_MotionRequest(perlin_reader* r, PerlinMotionRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->add = (uint8_t)perlin_r_u8(r);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
@@ -6541,7 +6550,7 @@ static inline void perlin_write_TeleportRequest(perlin_writer* w, const PerlinTe
 static inline void perlin_read_TeleportRequest(perlin_reader* r, PerlinTeleportRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
     v->z = (double)perlin_r_f64(r);
@@ -6558,7 +6567,7 @@ static inline void perlin_write_ModelPose(perlin_writer* w, const PerlinModelPos
 static inline void perlin_read_ModelPose(perlin_reader* r, PerlinModelPose* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->roll = (float)perlin_r_f32(r);
     v->pitch = (float)perlin_r_f32(r);
     v->yaw = (float)perlin_r_f32(r);
@@ -6574,7 +6583,7 @@ static inline void perlin_write_LookSet(perlin_writer* w, const PerlinLookSet* v
 static inline void perlin_read_LookSet(perlin_reader* r, PerlinLookSet* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
     v->z = (double)perlin_r_f64(r);
@@ -6594,7 +6603,7 @@ static inline void perlin_write_WorldLine(perlin_writer* w, const PerlinWorldLin
 static inline void perlin_read_WorldLine(perlin_reader* r, PerlinWorldLine* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x1 = (double)perlin_r_f64(r);
     v->y1 = (double)perlin_r_f64(r);
     v->z1 = (double)perlin_r_f64(r);
@@ -6613,7 +6622,7 @@ static inline void perlin_write_WorldLines(perlin_writer* w, const PerlinWorldLi
 static inline void perlin_read_WorldLines(perlin_reader* r, PerlinWorldLines* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->ticks = (int32_t)perlin_r_i32(r);
     perlin_read_List_WorldLine(r, &v->lines, a);
 }
@@ -6632,7 +6641,7 @@ static inline void perlin_write_WorldBox(perlin_writer* w, const PerlinWorldBox*
 static inline void perlin_read_WorldBox(perlin_reader* r, PerlinWorldBox* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x0 = (double)perlin_r_f64(r);
     v->y0 = (double)perlin_r_f64(r);
     v->z0 = (double)perlin_r_f64(r);
@@ -6651,7 +6660,7 @@ static inline void perlin_write_WorldBoxes(perlin_writer* w, const PerlinWorldBo
 static inline void perlin_read_WorldBoxes(perlin_reader* r, PerlinWorldBoxes* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->ticks = (int32_t)perlin_r_i32(r);
     perlin_read_List_WorldBox(r, &v->boxes, a);
 }
@@ -6666,7 +6675,7 @@ static inline void perlin_write_ClientBlockEdit(perlin_writer* w, const PerlinCl
 static inline void perlin_read_ClientBlockEdit(perlin_reader* r, PerlinClientBlockEdit* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
     v->z = (int32_t)perlin_r_i32(r);
@@ -6680,7 +6689,7 @@ static inline void perlin_write_ClientBlockEdits(perlin_writer* w, const PerlinC
 static inline void perlin_read_ClientBlockEdits(perlin_reader* r, PerlinClientBlockEdits* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_ClientBlockEdit(r, &v->edits, a);
 }
 static inline void perlin_write_BlockQuery(perlin_writer* w, const PerlinBlockQuery* v) {
@@ -6692,7 +6701,7 @@ static inline void perlin_write_BlockQuery(perlin_writer* w, const PerlinBlockQu
 static inline void perlin_read_BlockQuery(perlin_reader* r, PerlinBlockQuery* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     perlin_read_List_Pair_Str_Str(r, &v->states, a);
 }
@@ -6705,7 +6714,7 @@ static inline void perlin_write_BlockQueryResult(perlin_writer* w, const PerlinB
 static inline void perlin_read_BlockQueryResult(perlin_reader* r, PerlinBlockQueryResult* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->found = (uint8_t)perlin_r_u8(r);
     v->runtimeId = (uint32_t)perlin_r_u32(r);
 }
@@ -6719,7 +6728,7 @@ static inline void perlin_write_PacketDropRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_PacketDropRequest(perlin_reader* r, PerlinPacketDropRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->ticks = (int32_t)perlin_r_i32(r);
     perlin_read_List_U32(r, &v->ids, a);
     v->outgoing = (uint8_t)perlin_r_u8(r);
@@ -6733,7 +6742,7 @@ static inline void perlin_write_PacketCount(perlin_writer* w, const PerlinPacket
 static inline void perlin_read_PacketCount(perlin_reader* r, PerlinPacketCount* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->count = (uint32_t)perlin_r_u32(r);
 }
@@ -6752,7 +6761,7 @@ static inline void perlin_write_Region(perlin_writer* w, const PerlinRegion* v) 
 static inline void perlin_read_Region(perlin_reader* r, PerlinRegion* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x0 = (int32_t)perlin_r_i32(r);
     v->y0 = (int32_t)perlin_r_i32(r);
     v->z0 = (int32_t)perlin_r_i32(r);
@@ -6773,7 +6782,7 @@ static inline void perlin_write_FoundBlock(perlin_writer* w, const PerlinFoundBl
 static inline void perlin_read_FoundBlock(perlin_reader* r, PerlinFoundBlock* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
     v->z = (int32_t)perlin_r_i32(r);
@@ -6800,7 +6809,7 @@ static inline void perlin_write_SettingDef(perlin_writer* w, const PerlinSetting
 static inline void perlin_read_SettingDef(perlin_reader* r, PerlinSettingDef* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
     v->kind = (PerlinSettingKind)perlin_r_u8(r);
     v->label = perlin_r_str(r);
@@ -6825,7 +6834,7 @@ static inline void perlin_write_SettingEntry(perlin_writer* w, const PerlinSetti
 static inline void perlin_read_SettingEntry(perlin_reader* r, PerlinSettingEntry* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
     v->value = perlin_r_str(r);
 }
@@ -6838,7 +6847,7 @@ static inline void perlin_write_FileLocation(perlin_writer* w, const PerlinFileL
 static inline void perlin_read_FileLocation(perlin_reader* r, PerlinFileLocation* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->area = (PerlinArea)perlin_r_u8(r);
     v->path = perlin_r_str(r);
 }
@@ -6863,7 +6872,7 @@ static inline void perlin_write_ModEntry(perlin_writer* w, const PerlinModEntry*
 static inline void perlin_read_ModEntry(perlin_reader* r, PerlinModEntry* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->displayName = perlin_r_str(r);
     v->description = perlin_r_str(r);
@@ -6890,7 +6899,7 @@ static inline void perlin_write_HudElementState(perlin_writer* w, const PerlinHu
 static inline void perlin_read_HudElementState(perlin_reader* r, PerlinHudElementState* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->element = (PerlinHudElement)perlin_r_i32(r);
     v->visible = (uint8_t)perlin_r_u8(r);
     v->dx = (float)perlin_r_f32(r);
@@ -6905,7 +6914,7 @@ static inline void perlin_write_DebugLinesData(perlin_writer* w, const PerlinDeb
 static inline void perlin_read_DebugLinesData(perlin_reader* r, PerlinDebugLinesData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_Str(r, &v->left, a);
     perlin_read_List_Str(r, &v->right, a);
 }
@@ -6921,7 +6930,7 @@ static inline void perlin_write_FogOverride(perlin_writer* w, const PerlinFogOve
 static inline void perlin_read_FogOverride(perlin_reader* r, PerlinFogOverride* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->enabled = (uint8_t)perlin_r_u8(r);
     v->color = (uint32_t)perlin_r_u32(r);
     v->start = (float)perlin_r_f32(r);
@@ -6938,7 +6947,7 @@ static inline void perlin_write_ScreenTintData(perlin_writer* w, const PerlinScr
 static inline void perlin_read_ScreenTintData(perlin_reader* r, PerlinScreenTintData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->color = (uint32_t)perlin_r_u32(r);
     v->vignette = (float)perlin_r_f32(r);
     v->ticks = (int32_t)perlin_r_i32(r);
@@ -6961,7 +6970,7 @@ static inline void perlin_write_EntityOverride(perlin_writer* w, const PerlinEnt
 static inline void perlin_read_EntityOverride(perlin_reader* r, PerlinEntityOverride* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
     v->type = perlin_r_str(r);
     v->hidden = (uint8_t)perlin_r_u8(r);
@@ -6987,7 +6996,7 @@ static inline void perlin_write_MeshVertex(perlin_writer* w, const PerlinMeshVer
 static inline void perlin_read_MeshVertex(perlin_reader* r, PerlinMeshVertex* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
     v->z = (double)perlin_r_f64(r);
@@ -7008,7 +7017,7 @@ static inline void perlin_write_WorldMeshData(perlin_writer* w, const PerlinWorl
 static inline void perlin_read_WorldMeshData(perlin_reader* r, PerlinWorldMeshData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
     v->stage = (PerlinRenderStage)perlin_r_i32(r);
     v->texture = (uint32_t)perlin_r_u32(r);
@@ -7025,7 +7034,7 @@ static inline void perlin_write_FrameLimitData(perlin_writer* w, const PerlinFra
 static inline void perlin_read_FrameLimitData(perlin_reader* r, PerlinFrameLimitData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->fps = (int32_t)perlin_r_i32(r);
     v->unfocusedFps = (int32_t)perlin_r_i32(r);
 }
@@ -7040,7 +7049,7 @@ static inline void perlin_write_WindowInfo(perlin_writer* w, const PerlinWindowI
 static inline void perlin_read_WindowInfo(perlin_reader* r, PerlinWindowInfo* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->focused = (uint8_t)perlin_r_u8(r);
     v->minimized = (uint8_t)perlin_r_u8(r);
     v->width = (int32_t)perlin_r_i32(r);
@@ -7060,7 +7069,7 @@ static inline void perlin_write_ScreenButtonDef(perlin_writer* w, const PerlinSc
 static inline void perlin_read_ScreenButtonDef(perlin_reader* r, PerlinScreenButtonDef* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->screen = (PerlinScreen)perlin_r_i32(r);
     v->id = perlin_r_str(r);
     v->label = perlin_r_str(r);
@@ -7077,7 +7086,7 @@ static inline void perlin_write_LoadingOverlayData(perlin_writer* w, const Perli
 static inline void perlin_read_LoadingOverlayData(perlin_reader* r, PerlinLoadingOverlayData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->hidden = (uint8_t)perlin_r_u8(r);
 }
 static inline void perlin_write_SkinOverrideData(perlin_writer* w, const PerlinSkinOverrideData* v) {
@@ -7090,7 +7099,7 @@ static inline void perlin_write_SkinOverrideData(perlin_writer* w, const PerlinS
 static inline void perlin_read_SkinOverrideData(perlin_reader* r, PerlinSkinOverrideData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = perlin_r_str(r);
     v->slim = (uint8_t)perlin_r_u8(r);
     v->png = perlin_r_bytes(r);
@@ -7107,7 +7116,7 @@ static inline void perlin_write_AmbientSoundData(perlin_writer* w, const PerlinA
 static inline void perlin_read_AmbientSoundData(perlin_reader* r, PerlinAmbientSoundData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
     v->sound = perlin_r_str(r);
     v->volume = (float)perlin_r_f32(r);
@@ -7123,7 +7132,7 @@ static inline void perlin_write_ServerPingRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_ServerPingRequest(perlin_reader* r, PerlinServerPingRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->host = perlin_r_str(r);
     v->port = (uint16_t)perlin_r_u16(r);
 }
@@ -7137,7 +7146,7 @@ static inline void perlin_write_ModMessageData(perlin_writer* w, const PerlinMod
 static inline void perlin_read_ModMessageData(perlin_reader* r, PerlinModMessageData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->to = perlin_r_str(r);
     v->channel = perlin_r_str(r);
     v->body = perlin_r_bytes(r);
@@ -7151,7 +7160,7 @@ static inline void perlin_write_PackRegistration(perlin_writer* w, const PerlinP
 static inline void perlin_read_PackRegistration(perlin_reader* r, PerlinPackRegistration* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->path = perlin_r_str(r);
     v->enabled = (uint8_t)perlin_r_u8(r);
 }
@@ -7168,7 +7177,7 @@ static inline void perlin_write_ParticleRequest(perlin_writer* w, const PerlinPa
 static inline void perlin_read_ParticleRequest(perlin_reader* r, PerlinParticleRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
@@ -7190,7 +7199,7 @@ static inline void perlin_write_KeyBindEx(perlin_writer* w, const PerlinKeyBindE
 static inline void perlin_read_KeyBindEx(perlin_reader* r, PerlinKeyBindEx* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
     v->label = perlin_r_str(r);
     v->key = perlin_r_str(r);
@@ -7208,7 +7217,7 @@ static inline void perlin_write_ChatLine(perlin_writer* w, const PerlinChatLine*
 static inline void perlin_read_ChatLine(perlin_reader* r, PerlinChatLine* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->text = perlin_r_str(r);
     v->alpha = (float)perlin_r_f32(r);
 }
@@ -7221,7 +7230,7 @@ static inline void perlin_write_PackEntry(perlin_writer* w, const PerlinPackEntr
 static inline void perlin_read_PackEntry(perlin_reader* r, PerlinPackEntry* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->server = (uint8_t)perlin_r_u8(r);
 }
@@ -7237,7 +7246,7 @@ static inline void perlin_write_TitleStateData(perlin_writer* w, const PerlinTit
 static inline void perlin_read_TitleStateData(perlin_reader* r, PerlinTitleStateData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->title = perlin_r_str(r);
     v->subtitle = perlin_r_str(r);
     v->actionBar = perlin_r_str(r);
@@ -7256,7 +7265,7 @@ static inline void perlin_write_GfxVertex(perlin_writer* w, const PerlinGfxVerte
 static inline void perlin_read_GfxVertex(perlin_reader* r, PerlinGfxVertex* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (float)perlin_r_f32(r);
     v->y = (float)perlin_r_f32(r);
     v->u = (float)perlin_r_f32(r);
@@ -7277,7 +7286,7 @@ static inline void perlin_write_GfxCmd(perlin_writer* w, const PerlinGfxCmd* v) 
 static inline void perlin_read_GfxCmd(perlin_reader* r, PerlinGfxCmd* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     for (uint32_t i_ = 0; i_ < 4; i_++) {
         v->clip[i_] = (float)perlin_r_f32(r);
     }
@@ -7297,7 +7306,7 @@ static inline void perlin_write_GfxHeader(perlin_writer* w, const PerlinGfxHeade
 static inline void perlin_read_GfxHeader(perlin_reader* r, PerlinGfxHeader* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->vertexCount = (uint32_t)perlin_r_u32(r);
     v->indexCount = (uint32_t)perlin_r_u32(r);
     v->commandCount = (uint32_t)perlin_r_u32(r);
@@ -7315,7 +7324,7 @@ static inline void perlin_write_NativeHandles(perlin_writer* w, const PerlinNati
 static inline void perlin_read_NativeHandles(perlin_reader* r, PerlinNativeHandles* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->api = perlin_r_str(r);
     v->adapter = perlin_r_str(r);
     v->window = (uint64_t)perlin_r_u64(r);
@@ -7336,7 +7345,7 @@ static inline void perlin_write_GfxDisplayInfo(perlin_writer* w, const PerlinGfx
 static inline void perlin_read_GfxDisplayInfo(perlin_reader* r, PerlinGfxDisplayInfo* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->width = (int32_t)perlin_r_i32(r);
     v->height = (int32_t)perlin_r_i32(r);
     v->guiScale = (int32_t)perlin_r_i32(r);
@@ -7353,7 +7362,7 @@ static inline void perlin_write_TextMessage(perlin_writer* w, const PerlinTextMe
 static inline void perlin_read_TextMessage(perlin_reader* r, PerlinTextMessage* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->text = perlin_r_str(r);
 }
 static inline void perlin_write_PlayerText(perlin_writer* w, const PerlinPlayerText* v) {
@@ -7365,7 +7374,7 @@ static inline void perlin_write_PlayerText(perlin_writer* w, const PerlinPlayerT
 static inline void perlin_read_PlayerText(perlin_reader* r, PerlinPlayerText* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->text = perlin_r_str(r);
 }
@@ -7381,7 +7390,7 @@ static inline void perlin_write_OnlinePlayer(perlin_writer* w, const PerlinOnlin
 static inline void perlin_read_OnlinePlayer(perlin_reader* r, PerlinOnlinePlayer* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint64_t)perlin_r_u64(r);
     v->name = perlin_r_str(r);
     v->x = (double)perlin_r_f64(r);
@@ -7396,7 +7405,7 @@ static inline void perlin_write_OnlinePlayerList(perlin_writer* w, const PerlinO
 static inline void perlin_read_OnlinePlayerList(perlin_reader* r, PerlinOnlinePlayerList* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_OnlinePlayer(r, &v->players, a);
 }
 static inline void perlin_write_ServerTeleport(perlin_writer* w, const PerlinServerTeleport* v) {
@@ -7410,7 +7419,7 @@ static inline void perlin_write_ServerTeleport(perlin_writer* w, const PerlinSer
 static inline void perlin_read_ServerTeleport(perlin_reader* r, PerlinServerTeleport* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
@@ -7426,7 +7435,7 @@ static inline void perlin_write_BlockCoord(perlin_writer* w, const PerlinBlockCo
 static inline void perlin_read_BlockCoord(perlin_reader* r, PerlinBlockCoord* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
     v->z = (int32_t)perlin_r_i32(r);
@@ -7442,7 +7451,7 @@ static inline void perlin_write_BlockWrite(perlin_writer* w, const PerlinBlockWr
 static inline void perlin_read_BlockWrite(perlin_reader* r, PerlinBlockWrite* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
     v->z = (int32_t)perlin_r_i32(r);
@@ -7460,7 +7469,7 @@ static inline void perlin_write_ServerStatus(perlin_writer* w, const PerlinServe
 static inline void perlin_read_ServerStatus(perlin_reader* r, PerlinServerStatus* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->players = (uint32_t)perlin_r_u32(r);
     v->maxPlayers = (uint32_t)perlin_r_u32(r);
@@ -7477,7 +7486,7 @@ static inline void perlin_write_GiveItemRequest(perlin_writer* w, const PerlinGi
 static inline void perlin_read_GiveItemRequest(perlin_reader* r, PerlinGiveItemRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->item = perlin_r_str(r);
     v->count = (uint32_t)perlin_r_u32(r);
@@ -7490,7 +7499,7 @@ static inline void perlin_write_GiveItemResult(perlin_writer* w, const PerlinGiv
 static inline void perlin_read_GiveItemResult(perlin_reader* r, PerlinGiveItemResult* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->leftover = (uint32_t)perlin_r_u32(r);
 }
 static inline void perlin_write_ScoreRow(perlin_writer* w, const PerlinScoreRow* v) {
@@ -7502,7 +7511,7 @@ static inline void perlin_write_ScoreRow(perlin_writer* w, const PerlinScoreRow*
 static inline void perlin_read_ScoreRow(perlin_reader* r, PerlinScoreRow* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->score = (int32_t)perlin_r_i32(r);
 }
@@ -7517,7 +7526,7 @@ static inline void perlin_write_ScoreboardInfo(perlin_writer* w, const PerlinSco
 static inline void perlin_read_ScoreboardInfo(perlin_reader* r, PerlinScoreboardInfo* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->visible = (uint8_t)perlin_r_u8(r);
     v->title = perlin_r_str(r);
     v->descending = (uint8_t)perlin_r_u8(r);
@@ -7535,7 +7544,7 @@ static inline void perlin_write_Bossbar(perlin_writer* w, const PerlinBossbar* v
 static inline void perlin_read_Bossbar(perlin_reader* r, PerlinBossbar* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (int64_t)perlin_r_i64(r);
     v->title = perlin_r_str(r);
     v->progress = (float)perlin_r_f32(r);
@@ -7552,7 +7561,7 @@ static inline void perlin_write_ClientTimeData(perlin_writer* w, const PerlinCli
 static inline void perlin_read_ClientTimeData(perlin_reader* r, PerlinClientTimeData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->enabled = (uint8_t)perlin_r_u8(r);
     v->timeOfDay = (int32_t)perlin_r_i32(r);
     v->ticks = (int32_t)perlin_r_i32(r);
@@ -7568,7 +7577,7 @@ static inline void perlin_write_ClientWeatherData(perlin_writer* w, const Perlin
 static inline void perlin_read_ClientWeatherData(perlin_reader* r, PerlinClientWeatherData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->enabled = (uint8_t)perlin_r_u8(r);
     v->rain = (float)perlin_r_f32(r);
     v->thunder = (float)perlin_r_f32(r);
@@ -7584,7 +7593,7 @@ static inline void perlin_write_BlockOutlineData(perlin_writer* w, const PerlinB
 static inline void perlin_read_BlockOutlineData(perlin_reader* r, PerlinBlockOutlineData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->hidden = (uint8_t)perlin_r_u8(r);
     v->color = (uint32_t)perlin_r_u32(r);
     v->ticks = (int32_t)perlin_r_i32(r);
@@ -7619,7 +7628,7 @@ static inline void perlin_write_ViewModelData(perlin_writer* w, const PerlinView
 static inline void perlin_read_ViewModelData(perlin_reader* r, PerlinViewModelData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->fields = (uint32_t)perlin_r_u32(r);
     v->ticks = (int32_t)perlin_r_i32(r);
     v->swingSpeed = (float)perlin_r_f32(r);
@@ -7659,7 +7668,7 @@ static inline void perlin_write_EntityMeshData(perlin_writer* w, const PerlinEnt
 static inline void perlin_read_EntityMeshData(perlin_reader* r, PerlinEntityMeshData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
     v->entity = (uint64_t)perlin_r_u64(r);
     v->anchor = (PerlinMeshAnchor)perlin_r_i32(r);
@@ -7682,7 +7691,7 @@ static inline void perlin_write_SocketOpenRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_SocketOpenRequest(perlin_reader* r, PerlinSocketOpenRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->kind = (PerlinSocketKind)perlin_r_i32(r);
     v->url = perlin_r_str(r);
@@ -7700,7 +7709,7 @@ static inline void perlin_write_SocketSendRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_SocketSendRequest(perlin_reader* r, PerlinSocketSendRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->binary = (uint8_t)perlin_r_u8(r);
     v->data = perlin_r_bytes(r);
@@ -7715,7 +7724,7 @@ static inline void perlin_write_SocketCloseRequest(perlin_writer* w, const Perli
 static inline void perlin_read_SocketCloseRequest(perlin_reader* r, PerlinSocketCloseRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->code = (uint32_t)perlin_r_u32(r);
     v->reason = perlin_r_str(r);
@@ -7738,7 +7747,7 @@ static inline void perlin_write_ConnectionStatsData(perlin_writer* w, const Perl
 static inline void perlin_read_ConnectionStatsData(perlin_reader* r, PerlinConnectionStatsData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->connected = (uint8_t)perlin_r_u8(r);
     v->address = perlin_r_str(r);
     v->pingMs = (float)perlin_r_f32(r);
@@ -7767,7 +7776,7 @@ static inline void perlin_write_AudioStreamRequest(perlin_writer* w, const Perli
 static inline void perlin_read_AudioStreamRequest(perlin_reader* r, PerlinAudioStreamRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->sampleRate = (uint32_t)perlin_r_u32(r);
     v->channels = (uint32_t)perlin_r_u32(r);
     v->category = (PerlinAudioCategory)perlin_r_i32(r);
@@ -7787,7 +7796,7 @@ static inline void perlin_write_AudioStreamWriteRequest(perlin_writer* w, const 
 static inline void perlin_read_AudioStreamWriteRequest(perlin_reader* r, PerlinAudioStreamWriteRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->pcm = perlin_r_bytes(r);
 }
@@ -7805,7 +7814,7 @@ static inline void perlin_write_AudioStreamUpdateRequest(perlin_writer* w, const
 static inline void perlin_read_AudioStreamUpdateRequest(perlin_reader* r, PerlinAudioStreamUpdateRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->volume = (float)perlin_r_f32(r);
     v->positional = (uint8_t)perlin_r_u8(r);
@@ -7823,7 +7832,7 @@ static inline void perlin_write_AudioStreamStatus(perlin_writer* w, const Perlin
 static inline void perlin_read_AudioStreamStatus(perlin_reader* r, PerlinAudioStreamStatus* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->bufferedMs = (float)perlin_r_f32(r);
     v->underruns = (uint32_t)perlin_r_u32(r);
 }
@@ -7837,7 +7846,7 @@ static inline void perlin_write_MicStartRequest(perlin_writer* w, const PerlinMi
 static inline void perlin_read_MicStartRequest(perlin_reader* r, PerlinMicStartRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->device = perlin_r_str(r);
     v->sampleRate = (uint32_t)perlin_r_u32(r);
     v->frameMs = (uint32_t)perlin_r_u32(r);
@@ -7852,7 +7861,7 @@ static inline void perlin_write_MicStateData(perlin_writer* w, const PerlinMicSt
 static inline void perlin_read_MicStateData(perlin_reader* r, PerlinMicStateData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->active = (uint8_t)perlin_r_u8(r);
     v->device = perlin_r_str(r);
     v->sampleRate = (uint32_t)perlin_r_u32(r);
@@ -7869,7 +7878,7 @@ static inline void perlin_write_ItemInfoData(perlin_writer* w, const PerlinItemI
 static inline void perlin_read_ItemInfoData(perlin_reader* r, PerlinItemInfoData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->found = (uint8_t)perlin_r_u8(r);
     v->name = perlin_r_str(r);
     v->displayName = perlin_r_str(r);
@@ -7892,7 +7901,7 @@ static inline void perlin_write_SlotOverlayData(perlin_writer* w, const PerlinSl
 static inline void perlin_read_SlotOverlayData(perlin_reader* r, PerlinSlotOverlayData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
     v->slot = (int32_t)perlin_r_i32(r);
     v->text = perlin_r_str(r);
@@ -7923,7 +7932,7 @@ static inline void perlin_write_PostEffectData(perlin_writer* w, const PerlinPos
 static inline void perlin_read_PostEffectData(perlin_reader* r, PerlinPostEffectData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->enabled = (uint8_t)perlin_r_u8(r);
     v->ticks = (int32_t)perlin_r_i32(r);
     v->brightness = (float)perlin_r_f32(r);
@@ -7948,7 +7957,7 @@ static inline void perlin_write_WindowControlData(perlin_writer* w, const Perlin
 static inline void perlin_read_WindowControlData(perlin_reader* r, PerlinWindowControlData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->fields = (uint32_t)perlin_r_u32(r);
     v->fullscreen = (uint8_t)perlin_r_u8(r);
     v->title = perlin_r_str(r);
@@ -7961,7 +7970,7 @@ static inline void perlin_write_CapabilityList(perlin_writer* w, const PerlinCap
 static inline void perlin_read_CapabilityList(perlin_reader* r, PerlinCapabilityList* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_U32(r, &v->ops, a);
 }
 static inline void perlin_write_EventNothing(perlin_writer* w, const PerlinEventNothing* v) {
@@ -7971,7 +7980,7 @@ static inline void perlin_write_EventNothing(perlin_writer* w, const PerlinEvent
 static inline void perlin_read_EventNothing(perlin_reader* r, PerlinEventNothing* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
 }
 static inline void perlin_write_EventTick(perlin_writer* w, const PerlinEventTick* v) {
     (void)w;
@@ -7982,7 +7991,7 @@ static inline void perlin_write_EventTick(perlin_writer* w, const PerlinEventTic
 static inline void perlin_read_EventTick(perlin_reader* r, PerlinEventTick* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->dt = (float)perlin_r_f32(r);
     v->tick = (uint64_t)perlin_r_u64(r);
 }
@@ -7997,7 +8006,7 @@ static inline void perlin_write_EventFrame(perlin_writer* w, const PerlinEventFr
 static inline void perlin_read_EventFrame(perlin_reader* r, PerlinEventFrame* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->dt = (float)perlin_r_f32(r);
     v->fps = (float)perlin_r_f32(r);
     v->guiWidth = (int32_t)perlin_r_i32(r);
@@ -8014,7 +8023,7 @@ static inline void perlin_write_EventChat(perlin_writer* w, const PerlinEventCha
 static inline void perlin_read_EventChat(perlin_reader* r, PerlinEventChat* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->type = (PerlinChatType)perlin_r_i32(r);
     v->sender = perlin_r_str(r);
     v->message = perlin_r_str(r);
@@ -8029,7 +8038,7 @@ static inline void perlin_write_EventKey(perlin_writer* w, const PerlinEventKey*
 static inline void perlin_read_EventKey(perlin_reader* r, PerlinEventKey* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
     v->down = (uint8_t)perlin_r_u8(r);
 }
@@ -8043,7 +8052,7 @@ static inline void perlin_write_EventCommand(perlin_writer* w, const PerlinEvent
 static inline void perlin_read_EventCommand(perlin_reader* r, PerlinEventCommand* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->args = perlin_r_str(r);
     v->player = (uint64_t)perlin_r_u64(r);
@@ -8058,7 +8067,7 @@ static inline void perlin_write_EventConnection(perlin_writer* w, const PerlinEv
 static inline void perlin_read_EventConnection(perlin_reader* r, PerlinEventConnection* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->server = perlin_r_str(r);
     v->message = perlin_r_str(r);
     v->reason = (PerlinDisconnectReason)perlin_r_i32(r);
@@ -8074,7 +8083,7 @@ static inline void perlin_write_EventDamage(perlin_writer* w, const PerlinEventD
 static inline void perlin_read_EventDamage(perlin_reader* r, PerlinEventDamage* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->known = (uint8_t)perlin_r_u8(r);
     v->dx = (float)perlin_r_f32(r);
     v->dz = (float)perlin_r_f32(r);
@@ -8088,7 +8097,7 @@ static inline void perlin_write_EventText(perlin_writer* w, const PerlinEventTex
 static inline void perlin_read_EventText(perlin_reader* r, PerlinEventText* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->text = perlin_r_str(r);
 }
 static inline void perlin_write_EventDimension(perlin_writer* w, const PerlinEventDimension* v) {
@@ -8100,7 +8109,7 @@ static inline void perlin_write_EventDimension(perlin_writer* w, const PerlinEve
 static inline void perlin_read_EventDimension(perlin_reader* r, PerlinEventDimension* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->from = (PerlinDimension)perlin_r_i32(r);
     v->to = (PerlinDimension)perlin_r_i32(r);
 }
@@ -8113,7 +8122,7 @@ static inline void perlin_write_EventScreen(perlin_writer* w, const PerlinEventS
 static inline void perlin_read_EventScreen(perlin_reader* r, PerlinEventScreen* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->from = (PerlinScreen)perlin_r_i32(r);
     v->to = (PerlinScreen)perlin_r_i32(r);
 }
@@ -8126,7 +8135,7 @@ static inline void perlin_write_EventSlot(perlin_writer* w, const PerlinEventSlo
 static inline void perlin_read_EventSlot(perlin_reader* r, PerlinEventSlot* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->slot = (int32_t)perlin_r_i32(r);
     perlin_read_Item(r, &v->item, a);
 }
@@ -8138,7 +8147,7 @@ static inline void perlin_write_EventEntity(perlin_writer* w, const PerlinEventE
 static inline void perlin_read_EventEntity(perlin_reader* r, PerlinEventEntity* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_Entity(r, &v->entity, a);
 }
 static inline void perlin_write_EventSound(perlin_writer* w, const PerlinEventSound* v) {
@@ -8154,7 +8163,7 @@ static inline void perlin_write_EventSound(perlin_writer* w, const PerlinEventSo
 static inline void perlin_read_EventSound(perlin_reader* r, PerlinEventSound* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
@@ -8174,7 +8183,7 @@ static inline void perlin_write_EventHttp(perlin_writer* w, const PerlinEventHtt
 static inline void perlin_read_EventHttp(perlin_reader* r, PerlinEventHttp* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->status = (int32_t)perlin_r_i32(r);
     v->error = perlin_r_str(r);
@@ -8191,7 +8200,7 @@ static inline void perlin_write_EventPacket(perlin_writer* w, const PerlinEventP
 static inline void perlin_read_EventPacket(perlin_reader* r, PerlinEventPacket* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->outgoing = (uint8_t)perlin_r_u8(r);
     v->body = perlin_r_bytes(r);
@@ -8206,7 +8215,7 @@ static inline void perlin_write_EventTitle(perlin_writer* w, const PerlinEventTi
 static inline void perlin_read_EventTitle(perlin_reader* r, PerlinEventTitle* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->title = perlin_r_str(r);
     v->subtitle = perlin_r_str(r);
     v->actionBar = perlin_r_str(r);
@@ -8232,7 +8241,7 @@ static inline void perlin_write_EventLook(perlin_writer* w, const PerlinEventLoo
 static inline void perlin_read_EventLook(perlin_reader* r, PerlinEventLook* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->dx = (float)perlin_r_f32(r);
     v->dy = (float)perlin_r_f32(r);
     v->dt = (float)perlin_r_f32(r);
@@ -8258,7 +8267,7 @@ static inline void perlin_write_EventSettingChanged(perlin_writer* w, const Perl
 static inline void perlin_read_EventSettingChanged(perlin_reader* r, PerlinEventSettingChanged* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
     v->value = perlin_r_str(r);
     v->kind = (PerlinSettingKind)perlin_r_u8(r);
@@ -8272,7 +8281,7 @@ static inline void perlin_write_EventMouseMove(perlin_writer* w, const PerlinEve
 static inline void perlin_read_EventMouseMove(perlin_reader* r, PerlinEventMouseMove* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (float)perlin_r_f32(r);
     v->y = (float)perlin_r_f32(r);
 }
@@ -8287,7 +8296,7 @@ static inline void perlin_write_EventMouseButton(perlin_writer* w, const PerlinE
 static inline void perlin_read_EventMouseButton(perlin_reader* r, PerlinEventMouseButton* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->button = (int32_t)perlin_r_i32(r);
     v->down = (uint8_t)perlin_r_u8(r);
     v->x = (float)perlin_r_f32(r);
@@ -8302,7 +8311,7 @@ static inline void perlin_write_EventMouseWheel(perlin_writer* w, const PerlinEv
 static inline void perlin_read_EventMouseWheel(perlin_reader* r, PerlinEventMouseWheel* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->dx = (float)perlin_r_f32(r);
     v->dy = (float)perlin_r_f32(r);
 }
@@ -8319,7 +8328,7 @@ static inline void perlin_write_EventKeyRaw(perlin_writer* w, const PerlinEventK
 static inline void perlin_read_EventKeyRaw(perlin_reader* r, PerlinEventKeyRaw* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->key = (int32_t)perlin_r_i32(r);
     v->down = (uint8_t)perlin_r_u8(r);
     v->repeat = (uint8_t)perlin_r_u8(r);
@@ -8339,7 +8348,7 @@ static inline void perlin_write_EventScreenRender(perlin_writer* w, const Perlin
 static inline void perlin_read_EventScreenRender(perlin_reader* r, PerlinEventScreenRender* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->screen = (PerlinScreen)perlin_r_i32(r);
     v->guiWidth = (int32_t)perlin_r_i32(r);
     v->guiHeight = (int32_t)perlin_r_i32(r);
@@ -8356,7 +8365,7 @@ static inline void perlin_write_EventSlotClick(perlin_writer* w, const PerlinEve
 static inline void perlin_read_EventSlotClick(perlin_reader* r, PerlinEventSlotClick* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->slot = (int32_t)perlin_r_i32(r);
     v->right = (uint8_t)perlin_r_u8(r);
     v->shift = (uint8_t)perlin_r_u8(r);
@@ -8374,7 +8383,7 @@ static inline void perlin_write_EventInteract(perlin_writer* w, const PerlinEven
 static inline void perlin_read_EventInteract(perlin_reader* r, PerlinEventInteract* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->kind = (PerlinInteractKind)perlin_r_i32(r);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
@@ -8392,7 +8401,7 @@ static inline void perlin_write_EventChunk(perlin_writer* w, const PerlinEventCh
 static inline void perlin_read_EventChunk(perlin_reader* r, PerlinEventChunk* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (int32_t)perlin_r_i32(r);
     v->z = (int32_t)perlin_r_i32(r);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
@@ -8409,7 +8418,7 @@ static inline void perlin_write_EventBlockChanged(perlin_writer* w, const Perlin
 static inline void perlin_read_EventBlockChanged(perlin_reader* r, PerlinEventBlockChanged* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
     v->z = (int32_t)perlin_r_i32(r);
@@ -8425,7 +8434,7 @@ static inline void perlin_write_EventLevel(perlin_writer* w, const PerlinEventLe
 static inline void perlin_read_EventLevel(perlin_reader* r, PerlinEventLevel* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
     v->server = perlin_r_str(r);
 }
@@ -8438,7 +8447,7 @@ static inline void perlin_write_EventToast(perlin_writer* w, const PerlinEventTo
 static inline void perlin_read_EventToast(perlin_reader* r, PerlinEventToast* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->title = perlin_r_str(r);
     v->body = perlin_r_str(r);
 }
@@ -8452,7 +8461,7 @@ static inline void perlin_write_EventModMessage(perlin_writer* w, const PerlinEv
 static inline void perlin_read_EventModMessage(perlin_reader* r, PerlinEventModMessage* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->from = perlin_r_str(r);
     v->channel = perlin_r_str(r);
     v->body = perlin_r_bytes(r);
@@ -8466,7 +8475,7 @@ static inline void perlin_write_EventTooltip(perlin_writer* w, const PerlinEvent
 static inline void perlin_read_EventTooltip(perlin_reader* r, PerlinEventTooltip* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_Item(r, &v->item, a);
     perlin_read_List_Str(r, &v->lines, a);
 }
@@ -8478,7 +8487,7 @@ static inline void perlin_write_EventScreenButton(perlin_writer* w, const Perlin
 static inline void perlin_read_EventScreenButton(perlin_reader* r, PerlinEventScreenButton* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
 }
 static inline void perlin_write_EventWindow(perlin_writer* w, const PerlinEventWindow* v) {
@@ -8490,7 +8499,7 @@ static inline void perlin_write_EventWindow(perlin_writer* w, const PerlinEventW
 static inline void perlin_read_EventWindow(perlin_reader* r, PerlinEventWindow* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->focused = (uint8_t)perlin_r_u8(r);
     v->minimized = (uint8_t)perlin_r_u8(r);
 }
@@ -8509,7 +8518,7 @@ static inline void perlin_write_EventServerPing(perlin_writer* w, const PerlinEv
 static inline void perlin_read_EventServerPing(perlin_reader* r, PerlinEventServerPing* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->ok = (uint8_t)perlin_r_u8(r);
     v->motd = perlin_r_str(r);
@@ -8528,7 +8537,7 @@ static inline void perlin_write_EventPlayer(perlin_writer* w, const PerlinEventP
 static inline void perlin_read_EventPlayer(perlin_reader* r, PerlinEventPlayer* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->name = perlin_r_str(r);
 }
@@ -8542,7 +8551,7 @@ static inline void perlin_write_EventPlayerChat(perlin_writer* w, const PerlinEv
 static inline void perlin_read_EventPlayerChat(perlin_reader* r, PerlinEventPlayerChat* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->name = perlin_r_str(r);
     v->message = perlin_r_str(r);
@@ -8559,7 +8568,7 @@ static inline void perlin_write_EventPlayerBlock(perlin_writer* w, const PerlinE
 static inline void perlin_read_EventPlayerBlock(perlin_reader* r, PerlinEventPlayerBlock* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
@@ -8575,7 +8584,7 @@ static inline void perlin_write_EventSocketOpen(perlin_writer* w, const PerlinEv
 static inline void perlin_read_EventSocketOpen(perlin_reader* r, PerlinEventSocketOpen* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->protocol = perlin_r_str(r);
 }
@@ -8589,7 +8598,7 @@ static inline void perlin_write_EventSocketData(perlin_writer* w, const PerlinEv
 static inline void perlin_read_EventSocketData(perlin_reader* r, PerlinEventSocketData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->binary = (uint8_t)perlin_r_u8(r);
     v->data = perlin_r_bytes(r);
@@ -8605,7 +8614,7 @@ static inline void perlin_write_EventSocketClose(perlin_writer* w, const PerlinE
 static inline void perlin_read_EventSocketClose(perlin_reader* r, PerlinEventSocketClose* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->code = (uint32_t)perlin_r_u32(r);
     v->reason = perlin_r_str(r);
@@ -8622,7 +8631,7 @@ static inline void perlin_write_EventMicData(perlin_writer* w, const PerlinEvent
 static inline void perlin_read_EventMicData(perlin_reader* r, PerlinEventMicData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->sampleRate = (uint32_t)perlin_r_u32(r);
     v->level = (float)perlin_r_f32(r);
     v->peak = (float)perlin_r_f32(r);
@@ -8637,7 +8646,7 @@ static inline void perlin_write_LogRequest(perlin_writer* w, const PerlinLogRequ
 static inline void perlin_read_LogRequest(perlin_reader* r, PerlinLogRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->level = (PerlinLogLevel)perlin_r_i32(r);
     v->text = perlin_r_str(r);
 }
@@ -8649,7 +8658,7 @@ static inline void perlin_write_PlayerEffectsResponse(perlin_writer* w, const Pe
 static inline void perlin_read_PlayerEffectsResponse(perlin_reader* r, PerlinPlayerEffectsResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_Effect(r, &v->effects, a);
 }
 static inline void perlin_write_PlayerLookResponse(perlin_writer* w, const PerlinPlayerLookResponse* v) {
@@ -8661,7 +8670,7 @@ static inline void perlin_write_PlayerLookResponse(perlin_writer* w, const Perli
 static inline void perlin_read_PlayerLookResponse(perlin_reader* r, PerlinPlayerLookResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->yaw = (float)perlin_r_f32(r);
     v->pitch = (float)perlin_r_f32(r);
 }
@@ -8673,7 +8682,7 @@ static inline void perlin_write_InventorySelectRequest(perlin_writer* w, const P
 static inline void perlin_read_InventorySelectRequest(perlin_reader* r, PerlinInventorySelectRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->slot = (int32_t)perlin_r_i32(r);
 }
 static inline void perlin_write_InventoryDropRequest(perlin_writer* w, const PerlinInventoryDropRequest* v) {
@@ -8684,7 +8693,7 @@ static inline void perlin_write_InventoryDropRequest(perlin_writer* w, const Per
 static inline void perlin_read_InventoryDropRequest(perlin_reader* r, PerlinInventoryDropRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->count = (int32_t)perlin_r_i32(r);
 }
 static inline void perlin_write_InventorySwapRequest(perlin_writer* w, const PerlinInventorySwapRequest* v) {
@@ -8696,7 +8705,7 @@ static inline void perlin_write_InventorySwapRequest(perlin_writer* w, const Per
 static inline void perlin_read_InventorySwapRequest(perlin_reader* r, PerlinInventorySwapRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->a = (int32_t)perlin_r_i32(r);
     v->b = (int32_t)perlin_r_i32(r);
 }
@@ -8710,7 +8719,7 @@ static inline void perlin_write_InventoryClickRequest(perlin_writer* w, const Pe
 static inline void perlin_read_InventoryClickRequest(perlin_reader* r, PerlinInventoryClickRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->slot = (int32_t)perlin_r_i32(r);
     v->right = (uint8_t)perlin_r_u8(r);
     v->shift = (uint8_t)perlin_r_u8(r);
@@ -8725,7 +8734,7 @@ static inline void perlin_write_BlockRequest(perlin_writer* w, const PerlinBlock
 static inline void perlin_read_BlockRequest(perlin_reader* r, PerlinBlockRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
     v->z = (int32_t)perlin_r_i32(r);
@@ -8743,7 +8752,7 @@ static inline void perlin_write_RegionRequest(perlin_writer* w, const PerlinRegi
 static inline void perlin_read_RegionRequest(perlin_reader* r, PerlinRegionRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x0 = (int32_t)perlin_r_i32(r);
     v->y0 = (int32_t)perlin_r_i32(r);
     v->z0 = (int32_t)perlin_r_i32(r);
@@ -8766,7 +8775,7 @@ static inline void perlin_write_RaycastRequest(perlin_writer* w, const PerlinRay
 static inline void perlin_read_RaycastRequest(perlin_reader* r, PerlinRaycastRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->ox = (double)perlin_r_f64(r);
     v->oy = (double)perlin_r_f64(r);
     v->oz = (double)perlin_r_f64(r);
@@ -8790,7 +8799,7 @@ static inline void perlin_write_FindBlocksRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_FindBlocksRequest(perlin_reader* r, PerlinFindBlocksRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
     v->z = (int32_t)perlin_r_i32(r);
@@ -8807,7 +8816,7 @@ static inline void perlin_write_FindBlocksResponse(perlin_writer* w, const Perli
 static inline void perlin_read_FindBlocksResponse(perlin_reader* r, PerlinFindBlocksResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_FoundBlock(r, &v->blocks, a);
 }
 static inline void perlin_write_ChunkLoadedRequest(perlin_writer* w, const PerlinChunkLoadedRequest* v) {
@@ -8819,7 +8828,7 @@ static inline void perlin_write_ChunkLoadedRequest(perlin_writer* w, const Perli
 static inline void perlin_read_ChunkLoadedRequest(perlin_reader* r, PerlinChunkLoadedRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (int32_t)perlin_r_i32(r);
     v->z = (int32_t)perlin_r_i32(r);
 }
@@ -8831,7 +8840,7 @@ static inline void perlin_write_BlockNamesResponse(perlin_writer* w, const Perli
 static inline void perlin_read_BlockNamesResponse(perlin_reader* r, PerlinBlockNamesResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_Str(r, &v->names, a);
 }
 static inline void perlin_write_BlockPropsRequest(perlin_writer* w, const PerlinBlockPropsRequest* v) {
@@ -8842,7 +8851,7 @@ static inline void perlin_write_BlockPropsRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_BlockPropsRequest(perlin_reader* r, PerlinBlockPropsRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
 }
 static inline void perlin_write_BlockEntityDataRequest(perlin_writer* w, const PerlinBlockEntityDataRequest* v) {
@@ -8855,7 +8864,7 @@ static inline void perlin_write_BlockEntityDataRequest(perlin_writer* w, const P
 static inline void perlin_read_BlockEntityDataRequest(perlin_reader* r, PerlinBlockEntityDataRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
     v->z = (int32_t)perlin_r_i32(r);
@@ -8870,7 +8879,7 @@ static inline void perlin_write_DisplayNameRequest(perlin_writer* w, const Perli
 static inline void perlin_read_DisplayNameRequest(perlin_reader* r, PerlinDisplayNameRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->kind = (PerlinNameKind)perlin_r_u8(r);
     v->id = perlin_r_str(r);
     v->aux = (int32_t)perlin_r_i32(r);
@@ -8885,7 +8894,7 @@ static inline void perlin_write_MapChunkRequest(perlin_writer* w, const PerlinMa
 static inline void perlin_read_MapChunkRequest(perlin_reader* r, PerlinMapChunkRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (int32_t)perlin_r_i32(r);
     v->z = (int32_t)perlin_r_i32(r);
     v->caveY = (int32_t)perlin_r_i32(r);
@@ -8901,7 +8910,7 @@ static inline void perlin_write_EntitiesRequest(perlin_writer* w, const PerlinEn
 static inline void perlin_read_EntitiesRequest(perlin_reader* r, PerlinEntitiesRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->radius = (double)perlin_r_f64(r);
     v->type = perlin_r_str(r);
     v->playersOnly = (uint8_t)perlin_r_u8(r);
@@ -8915,7 +8924,7 @@ static inline void perlin_write_EntitiesResponse(perlin_writer* w, const PerlinE
 static inline void perlin_read_EntitiesResponse(perlin_reader* r, PerlinEntitiesResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_Entity(r, &v->entities, a);
 }
 static inline void perlin_write_EntityByIdRequest(perlin_writer* w, const PerlinEntityByIdRequest* v) {
@@ -8926,7 +8935,7 @@ static inline void perlin_write_EntityByIdRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_EntityByIdRequest(perlin_reader* r, PerlinEntityByIdRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_PlayerListResponse(perlin_writer* w, const PerlinPlayerListResponse* v) {
@@ -8937,7 +8946,7 @@ static inline void perlin_write_PlayerListResponse(perlin_writer* w, const Perli
 static inline void perlin_read_PlayerListResponse(perlin_reader* r, PerlinPlayerListResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_PlayerEntry(r, &v->players, a);
 }
 static inline void perlin_write_OptionGetRequest(perlin_writer* w, const PerlinOptionGetRequest* v) {
@@ -8948,7 +8957,7 @@ static inline void perlin_write_OptionGetRequest(perlin_writer* w, const PerlinO
 static inline void perlin_read_OptionGetRequest(perlin_reader* r, PerlinOptionGetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->key = perlin_r_str(r);
 }
 static inline void perlin_write_OptionSetRequest(perlin_writer* w, const PerlinOptionSetRequest* v) {
@@ -8960,7 +8969,7 @@ static inline void perlin_write_OptionSetRequest(perlin_writer* w, const PerlinO
 static inline void perlin_read_OptionSetRequest(perlin_reader* r, PerlinOptionSetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->key = perlin_r_str(r);
     v->value = perlin_r_str(r);
 }
@@ -8972,7 +8981,7 @@ static inline void perlin_write_TranslateRequest(perlin_writer* w, const PerlinT
 static inline void perlin_read_TranslateRequest(perlin_reader* r, PerlinTranslateRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->key = perlin_r_str(r);
 }
 static inline void perlin_write_PerspectiveSetRequest(perlin_writer* w, const PerlinPerspectiveSetRequest* v) {
@@ -8983,7 +8992,7 @@ static inline void perlin_write_PerspectiveSetRequest(perlin_writer* w, const Pe
 static inline void perlin_read_PerspectiveSetRequest(perlin_reader* r, PerlinPerspectiveSetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->perspective = (PerlinPerspective)perlin_r_i32(r);
 }
 static inline void perlin_write_ResourcePacksResponse(perlin_writer* w, const PerlinResourcePacksResponse* v) {
@@ -8994,7 +9003,7 @@ static inline void perlin_write_ResourcePacksResponse(perlin_writer* w, const Pe
 static inline void perlin_read_ResourcePacksResponse(perlin_reader* r, PerlinResourcePacksResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_PackEntry(r, &v->packs, a);
 }
 static inline void perlin_write_InputDownRequest(perlin_writer* w, const PerlinInputDownRequest* v) {
@@ -9005,7 +9014,7 @@ static inline void perlin_write_InputDownRequest(perlin_writer* w, const PerlinI
 static inline void perlin_read_InputDownRequest(perlin_reader* r, PerlinInputDownRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
 }
 static inline void perlin_write_KeyRegisterRequest(perlin_writer* w, const PerlinKeyRegisterRequest* v) {
@@ -9018,7 +9027,7 @@ static inline void perlin_write_KeyRegisterRequest(perlin_writer* w, const Perli
 static inline void perlin_read_KeyRegisterRequest(perlin_reader* r, PerlinKeyRegisterRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
     v->label = perlin_r_str(r);
     v->fallback = perlin_r_str(r);
@@ -9031,7 +9040,7 @@ static inline void perlin_write_InputActionsResponse(perlin_writer* w, const Per
 static inline void perlin_read_InputActionsResponse(perlin_reader* r, PerlinInputActionsResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_Str(r, &v->actions, a);
 }
 static inline void perlin_write_MousePositionResponse(perlin_writer* w, const PerlinMousePositionResponse* v) {
@@ -9044,7 +9053,7 @@ static inline void perlin_write_MousePositionResponse(perlin_writer* w, const Pe
 static inline void perlin_read_MousePositionResponse(perlin_reader* r, PerlinMousePositionResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (float)perlin_r_f32(r);
     v->y = (float)perlin_r_f32(r);
     v->captured = (uint8_t)perlin_r_u8(r);
@@ -9057,7 +9066,7 @@ static inline void perlin_write_ChatRequest(perlin_writer* w, const PerlinChatRe
 static inline void perlin_read_ChatRequest(perlin_reader* r, PerlinChatRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->text = perlin_r_str(r);
 }
 static inline void perlin_write_CommandRequest(perlin_writer* w, const PerlinCommandRequest* v) {
@@ -9068,7 +9077,7 @@ static inline void perlin_write_CommandRequest(perlin_writer* w, const PerlinCom
 static inline void perlin_read_CommandRequest(perlin_reader* r, PerlinCommandRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->line = perlin_r_str(r);
 }
 static inline void perlin_write_LocalMessageRequest(perlin_writer* w, const PerlinLocalMessageRequest* v) {
@@ -9079,7 +9088,7 @@ static inline void perlin_write_LocalMessageRequest(perlin_writer* w, const Perl
 static inline void perlin_read_LocalMessageRequest(perlin_reader* r, PerlinLocalMessageRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->text = perlin_r_str(r);
 }
 static inline void perlin_write_CommandRegisterRequest(perlin_writer* w, const PerlinCommandRegisterRequest* v) {
@@ -9092,7 +9101,7 @@ static inline void perlin_write_CommandRegisterRequest(perlin_writer* w, const P
 static inline void perlin_read_CommandRegisterRequest(perlin_reader* r, PerlinCommandRegisterRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->usage = perlin_r_str(r);
     v->description = perlin_r_str(r);
@@ -9105,7 +9114,7 @@ static inline void perlin_write_CommandUnregisterRequest(perlin_writer* w, const
 static inline void perlin_read_CommandUnregisterRequest(perlin_reader* r, PerlinCommandUnregisterRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
 }
 static inline void perlin_write_ServerCommandsResponse(perlin_writer* w, const PerlinServerCommandsResponse* v) {
@@ -9116,7 +9125,7 @@ static inline void perlin_write_ServerCommandsResponse(perlin_writer* w, const P
 static inline void perlin_read_ServerCommandsResponse(perlin_reader* r, PerlinServerCommandsResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_Str(r, &v->names, a);
 }
 static inline void perlin_write_ToastRequest(perlin_writer* w, const PerlinToastRequest* v) {
@@ -9128,7 +9137,7 @@ static inline void perlin_write_ToastRequest(perlin_writer* w, const PerlinToast
 static inline void perlin_read_ToastRequest(perlin_reader* r, PerlinToastRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->text = perlin_r_str(r);
     v->ms = (int32_t)perlin_r_i32(r);
 }
@@ -9144,7 +9153,7 @@ static inline void perlin_write_TitleRequest(perlin_writer* w, const PerlinTitle
 static inline void perlin_read_TitleRequest(perlin_reader* r, PerlinTitleRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->title = perlin_r_str(r);
     v->subtitle = perlin_r_str(r);
     v->fadeIn = (int32_t)perlin_r_i32(r);
@@ -9159,7 +9168,7 @@ static inline void perlin_write_ChatHistoryRequest(perlin_writer* w, const Perli
 static inline void perlin_read_ChatHistoryRequest(perlin_reader* r, PerlinChatHistoryRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->count = (uint32_t)perlin_r_u32(r);
 }
 static inline void perlin_write_ChatHistoryResponse(perlin_writer* w, const PerlinChatHistoryResponse* v) {
@@ -9170,7 +9179,7 @@ static inline void perlin_write_ChatHistoryResponse(perlin_writer* w, const Perl
 static inline void perlin_read_ChatHistoryResponse(perlin_reader* r, PerlinChatHistoryResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_ChatLine(r, &v->lines, a);
 }
 static inline void perlin_write_UseOnBlockRequest(perlin_writer* w, const PerlinUseOnBlockRequest* v) {
@@ -9184,7 +9193,7 @@ static inline void perlin_write_UseOnBlockRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_UseOnBlockRequest(perlin_reader* r, PerlinUseOnBlockRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
     v->z = (int32_t)perlin_r_i32(r);
@@ -9198,7 +9207,7 @@ static inline void perlin_write_AttackEntityRequest(perlin_writer* w, const Perl
 static inline void perlin_read_AttackEntityRequest(perlin_reader* r, PerlinAttackEntityRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_InteractEntityRequest(perlin_writer* w, const PerlinInteractEntityRequest* v) {
@@ -9209,7 +9218,7 @@ static inline void perlin_write_InteractEntityRequest(perlin_writer* w, const Pe
 static inline void perlin_read_InteractEntityRequest(perlin_reader* r, PerlinInteractEntityRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_BreakBlockRequest(perlin_writer* w, const PerlinBreakBlockRequest* v) {
@@ -9223,7 +9232,7 @@ static inline void perlin_write_BreakBlockRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_BreakBlockRequest(perlin_reader* r, PerlinBreakBlockRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
     v->z = (int32_t)perlin_r_i32(r);
@@ -9238,7 +9247,7 @@ static inline void perlin_write_LookRequest(perlin_writer* w, const PerlinLookRe
 static inline void perlin_read_LookRequest(perlin_reader* r, PerlinLookRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->yaw = (float)perlin_r_f32(r);
     v->pitch = (float)perlin_r_f32(r);
 }
@@ -9256,7 +9265,7 @@ static inline void perlin_write_PlaySoundRequest(perlin_writer* w, const PerlinP
 static inline void perlin_read_PlaySoundRequest(perlin_reader* r, PerlinPlaySoundRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->positional = (uint8_t)perlin_r_u8(r);
     v->x = (float)perlin_r_f32(r);
@@ -9275,7 +9284,7 @@ static inline void perlin_write_UiSubmitRequest(perlin_writer* w, const PerlinUi
 static inline void perlin_read_UiSubmitRequest(perlin_reader* r, PerlinUiSubmitRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->layer = perlin_r_str(r);
     v->z = (int32_t)perlin_r_i32(r);
     v->commands = perlin_r_bytes(r);
@@ -9288,7 +9297,7 @@ static inline void perlin_write_UiClearRequest(perlin_writer* w, const PerlinUiC
 static inline void perlin_read_UiClearRequest(perlin_reader* r, PerlinUiClearRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->layer = perlin_r_str(r);
 }
 static inline void perlin_write_UiMeasureRequest(perlin_writer* w, const PerlinUiMeasureRequest* v) {
@@ -9300,7 +9309,7 @@ static inline void perlin_write_UiMeasureRequest(perlin_writer* w, const PerlinU
 static inline void perlin_read_UiMeasureRequest(perlin_reader* r, PerlinUiMeasureRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->text = perlin_r_str(r);
     v->scale = (float)perlin_r_f32(r);
 }
@@ -9315,7 +9324,7 @@ static inline void perlin_write_GfxTextureCreateRequest(perlin_writer* w, const 
 static inline void perlin_read_GfxTextureCreateRequest(perlin_reader* r, PerlinGfxTextureCreateRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->width = (int32_t)perlin_r_i32(r);
     v->height = (int32_t)perlin_r_i32(r);
     v->linear = (uint8_t)perlin_r_u8(r);
@@ -9334,7 +9343,7 @@ static inline void perlin_write_GfxTextureUpdateRequest(perlin_writer* w, const 
 static inline void perlin_read_GfxTextureUpdateRequest(perlin_reader* r, PerlinGfxTextureUpdateRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
@@ -9350,7 +9359,7 @@ static inline void perlin_write_GfxTextureDestroyRequest(perlin_writer* w, const
 static inline void perlin_read_GfxTextureDestroyRequest(perlin_reader* r, PerlinGfxTextureDestroyRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
 }
 static inline void perlin_write_GfxSubmitRequest(perlin_writer* w, const PerlinGfxSubmitRequest* v) {
@@ -9363,7 +9372,7 @@ static inline void perlin_write_GfxSubmitRequest(perlin_writer* w, const PerlinG
 static inline void perlin_read_GfxSubmitRequest(perlin_reader* r, PerlinGfxSubmitRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->layer = perlin_r_str(r);
     v->z = (int32_t)perlin_r_i32(r);
     v->blob = perlin_r_bytes(r);
@@ -9376,7 +9385,7 @@ static inline void perlin_write_GfxClearRequest(perlin_writer* w, const PerlinGf
 static inline void perlin_read_GfxClearRequest(perlin_reader* r, PerlinGfxClearRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->layer = perlin_r_str(r);
 }
 static inline void perlin_write_GfxImageLoadRequest(perlin_writer* w, const PerlinGfxImageLoadRequest* v) {
@@ -9387,7 +9396,7 @@ static inline void perlin_write_GfxImageLoadRequest(perlin_writer* w, const Perl
 static inline void perlin_read_GfxImageLoadRequest(perlin_reader* r, PerlinGfxImageLoadRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->path = perlin_r_str(r);
 }
 static inline void perlin_write_GfxImageLoadResponse(perlin_writer* w, const PerlinGfxImageLoadResponse* v) {
@@ -9400,7 +9409,7 @@ static inline void perlin_write_GfxImageLoadResponse(perlin_writer* w, const Per
 static inline void perlin_read_GfxImageLoadResponse(perlin_reader* r, PerlinGfxImageLoadResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->width = (int32_t)perlin_r_i32(r);
     v->height = (int32_t)perlin_r_i32(r);
     v->rgba = perlin_r_bytes(r);
@@ -9414,7 +9423,7 @@ static inline void perlin_write_InputGrabRequest(perlin_writer* w, const PerlinI
 static inline void perlin_read_InputGrabRequest(perlin_reader* r, PerlinInputGrabRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->mouse = (uint8_t)perlin_r_u8(r);
     v->keyboard = (uint8_t)perlin_r_u8(r);
 }
@@ -9426,7 +9435,7 @@ static inline void perlin_write_StorageReadRequest(perlin_writer* w, const Perli
 static inline void perlin_read_StorageReadRequest(perlin_reader* r, PerlinStorageReadRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->path = perlin_r_str(r);
 }
 static inline void perlin_write_StorageWriteRequest(perlin_writer* w, const PerlinStorageWriteRequest* v) {
@@ -9438,7 +9447,7 @@ static inline void perlin_write_StorageWriteRequest(perlin_writer* w, const Perl
 static inline void perlin_read_StorageWriteRequest(perlin_reader* r, PerlinStorageWriteRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->path = perlin_r_str(r);
     v->data = perlin_r_bytes(r);
 }
@@ -9450,7 +9459,7 @@ static inline void perlin_write_StorageListRequest(perlin_writer* w, const Perli
 static inline void perlin_read_StorageListRequest(perlin_reader* r, PerlinStorageListRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->path = perlin_r_str(r);
 }
 static inline void perlin_write_StorageListResponse(perlin_writer* w, const PerlinStorageListResponse* v) {
@@ -9461,7 +9470,7 @@ static inline void perlin_write_StorageListResponse(perlin_writer* w, const Perl
 static inline void perlin_read_StorageListResponse(perlin_reader* r, PerlinStorageListResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_Str(r, &v->names, a);
 }
 static inline void perlin_write_StorageRemoveRequest(perlin_writer* w, const PerlinStorageRemoveRequest* v) {
@@ -9472,7 +9481,7 @@ static inline void perlin_write_StorageRemoveRequest(perlin_writer* w, const Per
 static inline void perlin_read_StorageRemoveRequest(perlin_reader* r, PerlinStorageRemoveRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->path = perlin_r_str(r);
 }
 static inline void perlin_write_StorageExistsRequest(perlin_writer* w, const PerlinStorageExistsRequest* v) {
@@ -9483,7 +9492,7 @@ static inline void perlin_write_StorageExistsRequest(perlin_writer* w, const Per
 static inline void perlin_read_StorageExistsRequest(perlin_reader* r, PerlinStorageExistsRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->path = perlin_r_str(r);
 }
 static inline void perlin_write_StorageMakeDirRequest(perlin_writer* w, const PerlinStorageMakeDirRequest* v) {
@@ -9494,7 +9503,7 @@ static inline void perlin_write_StorageMakeDirRequest(perlin_writer* w, const Pe
 static inline void perlin_read_StorageMakeDirRequest(perlin_reader* r, PerlinStorageMakeDirRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->path = perlin_r_str(r);
 }
 static inline void perlin_write_HttpRequestRequest(perlin_writer* w, const PerlinHttpRequestRequest* v) {
@@ -9510,7 +9519,7 @@ static inline void perlin_write_HttpRequestRequest(perlin_writer* w, const Perli
 static inline void perlin_read_HttpRequestRequest(perlin_reader* r, PerlinHttpRequestRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->method = perlin_r_str(r);
     v->url = perlin_r_str(r);
@@ -9527,7 +9536,7 @@ static inline void perlin_write_PacketSendRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_PacketSendRequest(perlin_reader* r, PerlinPacketSendRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->body = perlin_r_bytes(r);
 }
@@ -9539,7 +9548,7 @@ static inline void perlin_write_PacketNameRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_PacketNameRequest(perlin_reader* r, PerlinPacketNameRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
 }
 static inline void perlin_write_SettingGetRequest(perlin_writer* w, const PerlinSettingGetRequest* v) {
@@ -9550,7 +9559,7 @@ static inline void perlin_write_SettingGetRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_SettingGetRequest(perlin_reader* r, PerlinSettingGetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
 }
 static inline void perlin_write_SettingSetRequest(perlin_writer* w, const PerlinSettingSetRequest* v) {
@@ -9562,7 +9571,7 @@ static inline void perlin_write_SettingSetRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_SettingSetRequest(perlin_reader* r, PerlinSettingSetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
     v->value = perlin_r_str(r);
 }
@@ -9574,7 +9583,7 @@ static inline void perlin_write_SettingListResponse(perlin_writer* w, const Perl
 static inline void perlin_read_SettingListResponse(perlin_reader* r, PerlinSettingListResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_SettingEntry(r, &v->settings, a);
 }
 static inline void perlin_write_ModListResponse(perlin_writer* w, const PerlinModListResponse* v) {
@@ -9585,7 +9594,7 @@ static inline void perlin_write_ModListResponse(perlin_writer* w, const PerlinMo
 static inline void perlin_read_ModListResponse(perlin_reader* r, PerlinModListResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_ModEntry(r, &v->mods, a);
 }
 static inline void perlin_write_IconSetRequest(perlin_writer* w, const PerlinIconSetRequest* v) {
@@ -9596,7 +9605,7 @@ static inline void perlin_write_IconSetRequest(perlin_writer* w, const PerlinIco
 static inline void perlin_read_IconSetRequest(perlin_reader* r, PerlinIconSetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->path = perlin_r_str(r);
 }
 static inline void perlin_write_OpenScreenRequest(perlin_writer* w, const PerlinOpenScreenRequest* v) {
@@ -9607,7 +9616,7 @@ static inline void perlin_write_OpenScreenRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_OpenScreenRequest(perlin_reader* r, PerlinOpenScreenRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->screen = (PerlinScreen)perlin_r_i32(r);
 }
 static inline void perlin_write_OpenModSettingsRequest(perlin_writer* w, const PerlinOpenModSettingsRequest* v) {
@@ -9618,7 +9627,7 @@ static inline void perlin_write_OpenModSettingsRequest(perlin_writer* w, const P
 static inline void perlin_read_OpenModSettingsRequest(perlin_reader* r, PerlinOpenModSettingsRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->mod = perlin_r_str(r);
 }
 static inline void perlin_write_CopyToClipboardRequest(perlin_writer* w, const PerlinCopyToClipboardRequest* v) {
@@ -9629,7 +9638,7 @@ static inline void perlin_write_CopyToClipboardRequest(perlin_writer* w, const P
 static inline void perlin_read_CopyToClipboardRequest(perlin_reader* r, PerlinCopyToClipboardRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->text = perlin_r_str(r);
 }
 static inline void perlin_write_OpenUrlRequest(perlin_writer* w, const PerlinOpenUrlRequest* v) {
@@ -9640,7 +9649,7 @@ static inline void perlin_write_OpenUrlRequest(perlin_writer* w, const PerlinOpe
 static inline void perlin_read_OpenUrlRequest(perlin_reader* r, PerlinOpenUrlRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->url = perlin_r_str(r);
 }
 static inline void perlin_write_CopyFileRequest(perlin_writer* w, const PerlinCopyFileRequest* v) {
@@ -9652,7 +9661,7 @@ static inline void perlin_write_CopyFileRequest(perlin_writer* w, const PerlinCo
 static inline void perlin_read_CopyFileRequest(perlin_reader* r, PerlinCopyFileRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_FileLocation(r, &v->from, a);
     perlin_read_FileLocation(r, &v->to, a);
 }
@@ -9665,7 +9674,7 @@ static inline void perlin_write_MoveFileRequest(perlin_writer* w, const PerlinMo
 static inline void perlin_read_MoveFileRequest(perlin_reader* r, PerlinMoveFileRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_FileLocation(r, &v->from, a);
     perlin_read_FileLocation(r, &v->to, a);
 }
@@ -9679,7 +9688,7 @@ static inline void perlin_write_DownloadFileRequest(perlin_writer* w, const Perl
 static inline void perlin_read_DownloadFileRequest(perlin_reader* r, PerlinDownloadFileRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->url = perlin_r_str(r);
     perlin_read_FileLocation(r, &v->to, a);
@@ -9692,7 +9701,7 @@ static inline void perlin_write_PacketCountersResponse(perlin_writer* w, const P
 static inline void perlin_read_PacketCountersResponse(perlin_reader* r, PerlinPacketCountersResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_PacketCount(r, &v->counters, a);
 }
 static inline void perlin_write_PacketInjectRequest(perlin_writer* w, const PerlinPacketInjectRequest* v) {
@@ -9704,7 +9713,7 @@ static inline void perlin_write_PacketInjectRequest(perlin_writer* w, const Perl
 static inline void perlin_read_PacketInjectRequest(perlin_reader* r, PerlinPacketInjectRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->body = perlin_r_bytes(r);
 }
@@ -9716,7 +9725,7 @@ static inline void perlin_write_WorldMeshClearRequest(perlin_writer* w, const Pe
 static inline void perlin_read_WorldMeshClearRequest(perlin_reader* r, PerlinWorldMeshClearRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
 }
 static inline void perlin_write_ScreenButtonRemoveRequest(perlin_writer* w, const PerlinScreenButtonRemoveRequest* v) {
@@ -9727,7 +9736,7 @@ static inline void perlin_write_ScreenButtonRemoveRequest(perlin_writer* w, cons
 static inline void perlin_read_ScreenButtonRemoveRequest(perlin_reader* r, PerlinScreenButtonRemoveRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
 }
 static inline void perlin_write_ScreenOpenCustomRequest(perlin_writer* w, const PerlinScreenOpenCustomRequest* v) {
@@ -9738,7 +9747,7 @@ static inline void perlin_write_ScreenOpenCustomRequest(perlin_writer* w, const 
 static inline void perlin_read_ScreenOpenCustomRequest(perlin_reader* r, PerlinScreenOpenCustomRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
 }
 static inline void perlin_write_TooltipAppendRequest(perlin_writer* w, const PerlinTooltipAppendRequest* v) {
@@ -9749,7 +9758,7 @@ static inline void perlin_write_TooltipAppendRequest(perlin_writer* w, const Per
 static inline void perlin_read_TooltipAppendRequest(perlin_reader* r, PerlinTooltipAppendRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_Str(r, &v->lines, a);
 }
 static inline void perlin_write_ShaderPackSetRequest(perlin_writer* w, const PerlinShaderPackSetRequest* v) {
@@ -9760,7 +9769,7 @@ static inline void perlin_write_ShaderPackSetRequest(perlin_writer* w, const Per
 static inline void perlin_read_ShaderPackSetRequest(perlin_reader* r, PerlinShaderPackSetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
 }
 static inline void perlin_write_BossbarListResponse(perlin_writer* w, const PerlinBossbarListResponse* v) {
@@ -9771,7 +9780,7 @@ static inline void perlin_write_BossbarListResponse(perlin_writer* w, const Perl
 static inline void perlin_read_BossbarListResponse(perlin_reader* r, PerlinBossbarListResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_Bossbar(r, &v->bars, a);
 }
 static inline void perlin_write_EntityMeshClearRequest(perlin_writer* w, const PerlinEntityMeshClearRequest* v) {
@@ -9782,7 +9791,7 @@ static inline void perlin_write_EntityMeshClearRequest(perlin_writer* w, const P
 static inline void perlin_read_EntityMeshClearRequest(perlin_reader* r, PerlinEntityMeshClearRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
 }
 static inline void perlin_write_ApiInfoResponse(perlin_writer* w, const PerlinApiInfoResponse* v) {
@@ -9796,7 +9805,7 @@ static inline void perlin_write_ApiInfoResponse(perlin_writer* w, const PerlinAp
 static inline void perlin_read_ApiInfoResponse(perlin_reader* r, PerlinApiInfoResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->major = (uint32_t)perlin_r_u32(r);
     v->revision = (uint32_t)perlin_r_u32(r);
     v->oldest = (uint32_t)perlin_r_u32(r);
@@ -9810,7 +9819,7 @@ static inline void perlin_write_ItemInfoRequest(perlin_writer* w, const PerlinIt
 static inline void perlin_read_ItemInfoRequest(perlin_reader* r, PerlinItemInfoRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
 }
 static inline void perlin_write_ItemNamesResponse(perlin_writer* w, const PerlinItemNamesResponse* v) {
@@ -9821,7 +9830,7 @@ static inline void perlin_write_ItemNamesResponse(perlin_writer* w, const Perlin
 static inline void perlin_read_ItemNamesResponse(perlin_reader* r, PerlinItemNamesResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_Str(r, &v->names, a);
 }
 static inline void perlin_write_SlotOverlayClearRequest(perlin_writer* w, const PerlinSlotOverlayClearRequest* v) {
@@ -9832,7 +9841,7 @@ static inline void perlin_write_SlotOverlayClearRequest(perlin_writer* w, const 
 static inline void perlin_read_SlotOverlayClearRequest(perlin_reader* r, PerlinSlotOverlayClearRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
 }
 static inline void perlin_write_AudioStreamCloseRequest(perlin_writer* w, const PerlinAudioStreamCloseRequest* v) {
@@ -9843,7 +9852,7 @@ static inline void perlin_write_AudioStreamCloseRequest(perlin_writer* w, const 
 static inline void perlin_read_AudioStreamCloseRequest(perlin_reader* r, PerlinAudioStreamCloseRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
 }
 static inline void perlin_write_SoundStopRequest(perlin_writer* w, const PerlinSoundStopRequest* v) {
@@ -9854,7 +9863,7 @@ static inline void perlin_write_SoundStopRequest(perlin_writer* w, const PerlinS
 static inline void perlin_read_SoundStopRequest(perlin_reader* r, PerlinSoundStopRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
 }
 static inline void perlin_write_MicListResponse(perlin_writer* w, const PerlinMicListResponse* v) {
@@ -9865,7 +9874,7 @@ static inline void perlin_write_MicListResponse(perlin_writer* w, const PerlinMi
 static inline void perlin_read_MicListResponse(perlin_reader* r, PerlinMicListResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_Str(r, &v->devices, a);
 }
 static inline void perlin_write_ServerConnectRequest(perlin_writer* w, const PerlinServerConnectRequest* v) {
@@ -9876,7 +9885,7 @@ static inline void perlin_write_ServerConnectRequest(perlin_writer* w, const Per
 static inline void perlin_read_ServerConnectRequest(perlin_reader* r, PerlinServerConnectRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->address = perlin_r_str(r);
 }
 static inline void perlin_write_GpuInfoData(perlin_writer* w, const PerlinGpuInfoData* v) {
@@ -9906,7 +9915,7 @@ static inline void perlin_write_GpuInfoData(perlin_writer* w, const PerlinGpuInf
 static inline void perlin_read_GpuInfoData(perlin_reader* r, PerlinGpuInfoData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->available = (uint8_t)perlin_r_u8(r);
     v->api = perlin_r_str(r);
     v->adapter = perlin_r_str(r);
@@ -9939,7 +9948,7 @@ static inline void perlin_write_GpuUniformMember(perlin_writer* w, const PerlinG
 static inline void perlin_read_GpuUniformMember(perlin_reader* r, PerlinGpuUniformMember* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->offset = (uint32_t)perlin_r_u32(r);
     v->bytes = (uint32_t)perlin_r_u32(r);
@@ -9958,7 +9967,7 @@ static inline void perlin_write_GpuProgramInfo(perlin_writer* w, const PerlinGpu
 static inline void perlin_read_GpuProgramInfo(perlin_reader* r, PerlinGpuProgramInfo* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->uniformBytes = (uint32_t)perlin_r_u32(r);
     perlin_read_List_GpuUniformMember(r, &v->uniforms, a);
@@ -9977,7 +9986,7 @@ static inline void perlin_write_GpuTextureSlot(perlin_writer* w, const PerlinGpu
 static inline void perlin_read_GpuTextureSlot(perlin_reader* r, PerlinGpuTextureSlot* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->slot = (uint32_t)perlin_r_u32(r);
     v->array = (uint8_t)perlin_r_u8(r);
@@ -9993,7 +10002,7 @@ static inline void perlin_write_GpuPackInfo(perlin_writer* w, const PerlinGpuPac
 static inline void perlin_read_GpuPackInfo(perlin_reader* r, PerlinGpuPackInfo* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->pack = (uint32_t)perlin_r_u32(r);
     perlin_read_List_GpuProgramInfo(r, &v->programs, a);
     perlin_read_List_GpuTextureSlot(r, &v->slots, a);
@@ -10009,7 +10018,7 @@ static inline void perlin_write_GpuBufferRequest(perlin_writer* w, const PerlinG
 static inline void perlin_read_GpuBufferRequest(perlin_reader* r, PerlinGpuBufferRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->size = (uint64_t)perlin_r_u64(r);
     v->usage = (uint32_t)perlin_r_u32(r);
     v->data = perlin_r_bytes(r);
@@ -10025,7 +10034,7 @@ static inline void perlin_write_GpuBufferWriteRequest(perlin_writer* w, const Pe
 static inline void perlin_read_GpuBufferWriteRequest(perlin_reader* r, PerlinGpuBufferWriteRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->offset = (uint64_t)perlin_r_u64(r);
     v->data = perlin_r_bytes(r);
@@ -10041,7 +10050,7 @@ static inline void perlin_write_GpuBufferReadRequest(perlin_writer* w, const Per
 static inline void perlin_read_GpuBufferReadRequest(perlin_reader* r, PerlinGpuBufferReadRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->offset = (uint64_t)perlin_r_u64(r);
     v->size = (uint64_t)perlin_r_u64(r);
@@ -10066,7 +10075,7 @@ static inline void perlin_write_GpuTextureRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_GpuTextureRequest(perlin_reader* r, PerlinGpuTextureRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->width = (uint32_t)perlin_r_u32(r);
     v->height = (uint32_t)perlin_r_u32(r);
     v->layers = (uint32_t)perlin_r_u32(r);
@@ -10095,7 +10104,7 @@ static inline void perlin_write_GpuTextureWriteRequest(perlin_writer* w, const P
 static inline void perlin_read_GpuTextureWriteRequest(perlin_reader* r, PerlinGpuTextureWriteRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->layer = (uint32_t)perlin_r_u32(r);
     v->mip = (uint32_t)perlin_r_u32(r);
@@ -10125,7 +10134,7 @@ static inline void perlin_write_GpuSamplerRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_GpuSamplerRequest(perlin_reader* r, PerlinGpuSamplerRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->min = (PerlinGpuFilter)perlin_r_u8(r);
     v->mag = (PerlinGpuFilter)perlin_r_u8(r);
     v->mip = (PerlinGpuFilter)perlin_r_u8(r);
@@ -10149,7 +10158,7 @@ static inline void perlin_write_GpuStreamDesc(perlin_writer* w, const PerlinGpuS
 static inline void perlin_read_GpuStreamDesc(perlin_reader* r, PerlinGpuStreamDesc* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->stride = (uint32_t)perlin_r_u32(r);
     v->instance = (uint8_t)perlin_r_u8(r);
 }
@@ -10164,7 +10173,7 @@ static inline void perlin_write_GpuAttributeDesc(perlin_writer* w, const PerlinG
 static inline void perlin_read_GpuAttributeDesc(perlin_reader* r, PerlinGpuAttributeDesc* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->location = (uint32_t)perlin_r_u32(r);
     v->stream = (uint32_t)perlin_r_u32(r);
     v->format = (PerlinGpuFormat)perlin_r_u8(r);
@@ -10179,7 +10188,7 @@ static inline void perlin_write_GpuStorageBinding(perlin_writer* w, const Perlin
 static inline void perlin_read_GpuStorageBinding(perlin_reader* r, PerlinGpuStorageBinding* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->binding = (uint32_t)perlin_r_u32(r);
     v->kind = (PerlinGpuStorageKind)perlin_r_u8(r);
 }
@@ -10198,7 +10207,7 @@ static inline void perlin_write_GpuBlendDesc(perlin_writer* w, const PerlinGpuBl
 static inline void perlin_read_GpuBlendDesc(perlin_reader* r, PerlinGpuBlendDesc* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->enabled = (uint8_t)perlin_r_u8(r);
     v->srcColor = (PerlinGpuBlendFactor)perlin_r_u8(r);
     v->dstColor = (PerlinGpuBlendFactor)perlin_r_u8(r);
@@ -10233,7 +10242,7 @@ static inline void perlin_write_GpuPipelineRequest(perlin_writer* w, const Perli
 static inline void perlin_read_GpuPipelineRequest(perlin_reader* r, PerlinGpuPipelineRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->pack = (uint32_t)perlin_r_u32(r);
     v->program = perlin_r_str(r);
     perlin_read_List_GpuStreamDesc(r, &v->streams, a);
@@ -10264,7 +10273,7 @@ static inline void perlin_write_GpuComputePipelineRequest(perlin_writer* w, cons
 static inline void perlin_read_GpuComputePipelineRequest(perlin_reader* r, PerlinGpuComputePipelineRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->pack = (uint32_t)perlin_r_u32(r);
     v->program = perlin_r_str(r);
     perlin_read_List_GpuStorageBinding(r, &v->storage, a);
@@ -10282,7 +10291,7 @@ static inline void perlin_write_GpuSubmitRequest(perlin_writer* w, const PerlinG
 static inline void perlin_read_GpuSubmitRequest(perlin_reader* r, PerlinGpuSubmitRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->layer = perlin_r_str(r);
     v->stage = (PerlinGpuStage)perlin_r_u8(r);
     v->z = (int32_t)perlin_r_i32(r);
@@ -10300,7 +10309,7 @@ static inline void perlin_write_EventGpuReadback(perlin_writer* w, const PerlinE
 static inline void perlin_read_EventGpuReadback(perlin_reader* r, PerlinEventGpuReadback* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->tag = (uint32_t)perlin_r_u32(r);
     v->id = (uint32_t)perlin_r_u32(r);
     v->ok = (uint8_t)perlin_r_u8(r);
@@ -10314,7 +10323,7 @@ static inline void perlin_write_EventGpuReset(perlin_writer* w, const PerlinEven
 static inline void perlin_read_EventGpuReset(perlin_reader* r, PerlinEventGpuReset* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->generation = (uint32_t)perlin_r_u32(r);
 }
 static inline void perlin_write_GpuPackLoadRequest(perlin_writer* w, const PerlinGpuPackLoadRequest* v) {
@@ -10325,7 +10334,7 @@ static inline void perlin_write_GpuPackLoadRequest(perlin_writer* w, const Perli
 static inline void perlin_read_GpuPackLoadRequest(perlin_reader* r, PerlinGpuPackLoadRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->data = perlin_r_bytes(r);
 }
 static inline void perlin_write_GpuDestroyRequest(perlin_writer* w, const PerlinGpuDestroyRequest* v) {
@@ -10337,7 +10346,7 @@ static inline void perlin_write_GpuDestroyRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_GpuDestroyRequest(perlin_reader* r, PerlinGpuDestroyRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->kind = (PerlinGpuResource)perlin_r_u8(r);
     v->id = (uint32_t)perlin_r_u32(r);
 }
@@ -10349,7 +10358,7 @@ static inline void perlin_write_GpuLayerClearRequest(perlin_writer* w, const Per
 static inline void perlin_read_GpuLayerClearRequest(perlin_reader* r, PerlinGpuLayerClearRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->layer = perlin_r_str(r);
 }
 static inline void perlin_write_GpuErrorsResponse(perlin_writer* w, const PerlinGpuErrorsResponse* v) {
@@ -10360,7 +10369,7 @@ static inline void perlin_write_GpuErrorsResponse(perlin_writer* w, const Perlin
 static inline void perlin_read_GpuErrorsResponse(perlin_reader* r, PerlinGpuErrorsResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_Str(r, &v->messages, a);
 }
 static inline void perlin_write_ServerItem(perlin_writer* w, const PerlinServerItem* v) {
@@ -10373,7 +10382,7 @@ static inline void perlin_write_ServerItem(perlin_writer* w, const PerlinServerI
 static inline void perlin_read_ServerItem(perlin_reader* r, PerlinServerItem* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->count = (uint32_t)perlin_r_u32(r);
     v->damage = (uint32_t)perlin_r_u32(r);
@@ -10389,7 +10398,7 @@ static inline void perlin_write_ServerInventory(perlin_writer* w, const PerlinSe
 static inline void perlin_read_ServerInventory(perlin_reader* r, PerlinServerInventory* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_ServerItem(r, &v->main, a);
     perlin_read_List_ServerItem(r, &v->armor, a);
     perlin_read_ServerItem(r, &v->offhand, a);
@@ -10426,7 +10435,7 @@ static inline void perlin_write_PlayerDetails(perlin_writer* w, const PerlinPlay
 static inline void perlin_read_PlayerDetails(perlin_reader* r, PerlinPlayerDetails* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint64_t)perlin_r_u64(r);
     v->name = perlin_r_str(r);
     v->xuid = perlin_r_str(r);
@@ -10469,7 +10478,7 @@ static inline void perlin_write_ServerEntity(perlin_writer* w, const PerlinServe
 static inline void perlin_read_ServerEntity(perlin_reader* r, PerlinServerEntity* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint64_t)perlin_r_u64(r);
     v->type = perlin_r_str(r);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
@@ -10490,7 +10499,7 @@ static inline void perlin_write_FormButton(perlin_writer* w, const PerlinFormBut
 static inline void perlin_read_FormButton(perlin_reader* r, PerlinFormButton* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->text = perlin_r_str(r);
     v->image = perlin_r_str(r);
 }
@@ -10510,7 +10519,7 @@ static inline void perlin_write_FormControl(perlin_writer* w, const PerlinFormCo
 static inline void perlin_read_FormControl(perlin_reader* r, PerlinFormControl* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->kind = (PerlinFormElement)perlin_r_i32(r);
     v->text = perlin_r_str(r);
     perlin_read_List_Str(r, &v->options, a);
@@ -10533,7 +10542,7 @@ static inline void perlin_write_Form(perlin_writer* w, const PerlinForm* v) {
 static inline void perlin_read_Form(perlin_reader* r, PerlinForm* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->kind = (PerlinFormKind)perlin_r_i32(r);
     v->title = perlin_r_str(r);
     v->body = perlin_r_str(r);
@@ -10552,7 +10561,7 @@ static inline void perlin_write_EventServerDamage(perlin_writer* w, const Perlin
 static inline void perlin_read_EventServerDamage(perlin_reader* r, PerlinEventServerDamage* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->amount = (float)perlin_r_f32(r);
     v->cause = (PerlinDamageCause)perlin_r_i32(r);
@@ -10570,7 +10579,7 @@ static inline void perlin_write_EventServerDeath(perlin_writer* w, const PerlinE
 static inline void perlin_read_EventServerDeath(perlin_reader* r, PerlinEventServerDeath* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->cause = (PerlinDamageCause)perlin_r_i32(r);
     v->attacker = (uint64_t)perlin_r_u64(r);
@@ -10590,7 +10599,7 @@ static inline void perlin_write_EventPlayerUse(perlin_writer* w, const PerlinEve
 static inline void perlin_read_EventPlayerUse(perlin_reader* r, PerlinEventPlayerUse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
@@ -10610,7 +10619,7 @@ static inline void perlin_write_EventPlayerAttack(perlin_writer* w, const Perlin
 static inline void perlin_read_EventPlayerAttack(perlin_reader* r, PerlinEventPlayerAttack* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->target = (uint64_t)perlin_r_u64(r);
     v->targetType = perlin_r_str(r);
@@ -10628,7 +10637,7 @@ static inline void perlin_write_EventEntityDamage(perlin_writer* w, const Perlin
 static inline void perlin_read_EventEntityDamage(perlin_reader* r, PerlinEventEntityDamage* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
     v->type = perlin_r_str(r);
     v->amount = (float)perlin_r_f32(r);
@@ -10648,7 +10657,7 @@ static inline void perlin_write_EventEntityDeath(perlin_writer* w, const PerlinE
 static inline void perlin_read_EventEntityDeath(perlin_reader* r, PerlinEventEntityDeath* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
     v->type = perlin_r_str(r);
     v->x = (double)perlin_r_f64(r);
@@ -10669,7 +10678,7 @@ static inline void perlin_write_EventEntitySpawn(perlin_writer* w, const PerlinE
 static inline void perlin_read_EventEntitySpawn(perlin_reader* r, PerlinEventEntitySpawn* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
     v->type = perlin_r_str(r);
     v->x = (double)perlin_r_f64(r);
@@ -10687,7 +10696,7 @@ static inline void perlin_write_EventItem(perlin_writer* w, const PerlinEventIte
 static inline void perlin_read_EventItem(perlin_reader* r, PerlinEventItem* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->item = perlin_r_str(r);
     v->count = (uint32_t)perlin_r_u32(r);
@@ -10702,7 +10711,7 @@ static inline void perlin_write_EventGameModeChange(perlin_writer* w, const Perl
 static inline void perlin_read_EventGameModeChange(perlin_reader* r, PerlinEventGameModeChange* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->from = (PerlinGameMode)perlin_r_i32(r);
     v->to = (PerlinGameMode)perlin_r_i32(r);
@@ -10719,7 +10728,7 @@ static inline void perlin_write_EventFormResponse(perlin_writer* w, const Perlin
 static inline void perlin_read_EventFormResponse(perlin_reader* r, PerlinEventFormResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->form = (uint32_t)perlin_r_u32(r);
     v->closed = (uint8_t)perlin_r_u8(r);
@@ -10741,7 +10750,7 @@ static inline void perlin_write_EventPlayerMove(perlin_writer* w, const PerlinEv
 static inline void perlin_read_EventPlayerMove(perlin_reader* r, PerlinEventPlayerMove* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
     v->x = (double)perlin_r_f64(r);
@@ -10764,7 +10773,7 @@ static inline void perlin_write_EventExplosion(perlin_writer* w, const PerlinEve
 static inline void perlin_read_EventExplosion(perlin_reader* r, PerlinEventExplosion* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
     v->z = (double)perlin_r_f64(r);
@@ -10784,7 +10793,7 @@ static inline void perlin_write_EventContainer(perlin_writer* w, const PerlinEve
 static inline void perlin_read_EventContainer(perlin_reader* r, PerlinEventContainer* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
@@ -10801,7 +10810,7 @@ static inline void perlin_write_EventPlayerDimension(perlin_writer* w, const Per
 static inline void perlin_read_EventPlayerDimension(perlin_reader* r, PerlinEventPlayerDimension* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->from = (PerlinDimension)perlin_r_i32(r);
     v->to = (PerlinDimension)perlin_r_i32(r);
@@ -10815,7 +10824,7 @@ static inline void perlin_write_EventServerCommand(perlin_writer* w, const Perli
 static inline void perlin_read_EventServerCommand(perlin_reader* r, PerlinEventServerCommand* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->line = perlin_r_str(r);
 }
@@ -10829,7 +10838,7 @@ static inline void perlin_write_EventPreLogin(perlin_writer* w, const PerlinEven
 static inline void perlin_read_EventPreLogin(perlin_reader* r, PerlinEventPreLogin* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->xuid = perlin_r_str(r);
     v->address = perlin_r_str(r);
@@ -10842,7 +10851,7 @@ static inline void perlin_write_PlayerInfoRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_PlayerInfoRequest(perlin_reader* r, PerlinPlayerInfoRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_PlayerSetGameModeRequest(perlin_writer* w, const PerlinPlayerSetGameModeRequest* v) {
@@ -10854,7 +10863,7 @@ static inline void perlin_write_PlayerSetGameModeRequest(perlin_writer* w, const
 static inline void perlin_read_PlayerSetGameModeRequest(perlin_reader* r, PerlinPlayerSetGameModeRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->mode = (PerlinGameMode)perlin_r_i32(r);
 }
@@ -10867,7 +10876,7 @@ static inline void perlin_write_PlayerSetHealthRequest(perlin_writer* w, const P
 static inline void perlin_read_PlayerSetHealthRequest(perlin_reader* r, PerlinPlayerSetHealthRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->health = (float)perlin_r_f32(r);
 }
@@ -10882,7 +10891,7 @@ static inline void perlin_write_PlayerDamageRequest(perlin_writer* w, const Perl
 static inline void perlin_read_PlayerDamageRequest(perlin_reader* r, PerlinPlayerDamageRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->amount = (float)perlin_r_f32(r);
     v->cause = (PerlinDamageCause)perlin_r_i32(r);
@@ -10896,7 +10905,7 @@ static inline void perlin_write_PlayerKillRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_PlayerKillRequest(perlin_reader* r, PerlinPlayerKillRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_PlayerSetFoodRequest(perlin_writer* w, const PerlinPlayerSetFoodRequest* v) {
@@ -10909,7 +10918,7 @@ static inline void perlin_write_PlayerSetFoodRequest(perlin_writer* w, const Per
 static inline void perlin_read_PlayerSetFoodRequest(perlin_reader* r, PerlinPlayerSetFoodRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->food = (int32_t)perlin_r_i32(r);
     v->saturation = (float)perlin_r_f32(r);
@@ -10924,7 +10933,7 @@ static inline void perlin_write_PlayerAddExperienceRequest(perlin_writer* w, con
 static inline void perlin_read_PlayerAddExperienceRequest(perlin_reader* r, PerlinPlayerAddExperienceRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->points = (int32_t)perlin_r_i32(r);
     v->levels = (int32_t)perlin_r_i32(r);
@@ -10941,7 +10950,7 @@ static inline void perlin_write_PlayerEffectAddRequest(perlin_writer* w, const P
 static inline void perlin_read_PlayerEffectAddRequest(perlin_reader* r, PerlinPlayerEffectAddRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->effect = (PerlinEffectId)perlin_r_i32(r);
     v->amplifier = (int32_t)perlin_r_i32(r);
@@ -10957,7 +10966,7 @@ static inline void perlin_write_PlayerEffectRemoveRequest(perlin_writer* w, cons
 static inline void perlin_read_PlayerEffectRemoveRequest(perlin_reader* r, PerlinPlayerEffectRemoveRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->effect = (int32_t)perlin_r_i32(r);
 }
@@ -10969,7 +10978,7 @@ static inline void perlin_write_PlayerInventoryRequest(perlin_writer* w, const P
 static inline void perlin_read_PlayerInventoryRequest(perlin_reader* r, PerlinPlayerInventoryRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_PlayerSetSlotRequest(perlin_writer* w, const PerlinPlayerSetSlotRequest* v) {
@@ -10983,7 +10992,7 @@ static inline void perlin_write_PlayerSetSlotRequest(perlin_writer* w, const Per
 static inline void perlin_read_PlayerSetSlotRequest(perlin_reader* r, PerlinPlayerSetSlotRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->container = (int32_t)perlin_r_i32(r);
     v->slot = (int32_t)perlin_r_i32(r);
@@ -10997,7 +11006,7 @@ static inline void perlin_write_PlayerClearInventoryRequest(perlin_writer* w, co
 static inline void perlin_read_PlayerClearInventoryRequest(perlin_reader* r, PerlinPlayerClearInventoryRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_PlayerSetVelocityRequest(perlin_writer* w, const PerlinPlayerSetVelocityRequest* v) {
@@ -11011,7 +11020,7 @@ static inline void perlin_write_PlayerSetVelocityRequest(perlin_writer* w, const
 static inline void perlin_read_PlayerSetVelocityRequest(perlin_reader* r, PerlinPlayerSetVelocityRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
@@ -11029,7 +11038,7 @@ static inline void perlin_write_PlayerTransferDimensionRequest(perlin_writer* w,
 static inline void perlin_read_PlayerTransferDimensionRequest(perlin_reader* r, PerlinPlayerTransferDimensionRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
     v->x = (double)perlin_r_f64(r);
@@ -11049,7 +11058,7 @@ static inline void perlin_write_PlayerTitleRequest(perlin_writer* w, const Perli
 static inline void perlin_read_PlayerTitleRequest(perlin_reader* r, PerlinPlayerTitleRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->title = perlin_r_str(r);
     v->subtitle = perlin_r_str(r);
@@ -11066,7 +11075,7 @@ static inline void perlin_write_PlayerActionBarRequest(perlin_writer* w, const P
 static inline void perlin_read_PlayerActionBarRequest(perlin_reader* r, PerlinPlayerActionBarRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->text = perlin_r_str(r);
 }
@@ -11084,7 +11093,7 @@ static inline void perlin_write_PlayerSoundRequest(perlin_writer* w, const Perli
 static inline void perlin_read_PlayerSoundRequest(perlin_reader* r, PerlinPlayerSoundRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->sound = perlin_r_str(r);
     v->x = (double)perlin_r_f64(r);
@@ -11103,7 +11112,7 @@ static inline void perlin_write_PlayerTransferRequest(perlin_writer* w, const Pe
 static inline void perlin_read_PlayerTransferRequest(perlin_reader* r, PerlinPlayerTransferRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->host = perlin_r_str(r);
     v->port = (uint16_t)perlin_r_u16(r);
@@ -11117,7 +11126,7 @@ static inline void perlin_write_PlayerSetOperatorRequest(perlin_writer* w, const
 static inline void perlin_read_PlayerSetOperatorRequest(perlin_reader* r, PerlinPlayerSetOperatorRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->isOperator = (uint8_t)perlin_r_u8(r);
 }
@@ -11130,7 +11139,7 @@ static inline void perlin_write_PlayerFormRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_PlayerFormRequest(perlin_reader* r, PerlinPlayerFormRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     perlin_read_Form(r, &v->form, a);
 }
@@ -11143,7 +11152,7 @@ static inline void perlin_write_PlayerRunCommandRequest(perlin_writer* w, const 
 static inline void perlin_read_PlayerRunCommandRequest(perlin_reader* r, PerlinPlayerRunCommandRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->line = perlin_r_str(r);
 }
@@ -11158,7 +11167,7 @@ static inline void perlin_write_PlayerSetSpawnRequest(perlin_writer* w, const Pe
 static inline void perlin_read_PlayerSetSpawnRequest(perlin_reader* r, PerlinPlayerSetSpawnRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
@@ -11172,7 +11181,7 @@ static inline void perlin_write_PlayerByNameRequest(perlin_writer* w, const Perl
 static inline void perlin_read_PlayerByNameRequest(perlin_reader* r, PerlinPlayerByNameRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
 }
 static inline void perlin_write_BlockStateRequest(perlin_writer* w, const PerlinBlockStateRequest* v) {
@@ -11186,7 +11195,7 @@ static inline void perlin_write_BlockStateRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_BlockStateRequest(perlin_reader* r, PerlinBlockStateRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
@@ -11205,7 +11214,7 @@ static inline void perlin_write_BlockStateSetRequest(perlin_writer* w, const Per
 static inline void perlin_read_BlockStateSetRequest(perlin_reader* r, PerlinBlockStateSetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
@@ -11228,7 +11237,7 @@ static inline void perlin_write_FillRequest(perlin_writer* w, const PerlinFillRe
 static inline void perlin_read_FillRequest(perlin_reader* r, PerlinFillRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
     v->x0 = (int32_t)perlin_r_i32(r);
     v->y0 = (int32_t)perlin_r_i32(r);
@@ -11248,7 +11257,7 @@ static inline void perlin_write_TimeGetResponse(perlin_writer* w, const PerlinTi
 static inline void perlin_read_TimeGetResponse(perlin_reader* r, PerlinTimeGetResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->time = (int64_t)perlin_r_i64(r);
     v->day = (int64_t)perlin_r_i64(r);
     v->timeOfDay = (int32_t)perlin_r_i32(r);
@@ -11261,7 +11270,7 @@ static inline void perlin_write_TimeSetRequest(perlin_writer* w, const PerlinTim
 static inline void perlin_read_TimeSetRequest(perlin_reader* r, PerlinTimeSetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->time = (int64_t)perlin_r_i64(r);
 }
 static inline void perlin_write_WeatherSetRequest(perlin_writer* w, const PerlinWeatherSetRequest* v) {
@@ -11273,7 +11282,7 @@ static inline void perlin_write_WeatherSetRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_WeatherSetRequest(perlin_reader* r, PerlinWeatherSetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->weather = (PerlinWeather)perlin_r_i32(r);
     v->ticks = (int32_t)perlin_r_i32(r);
 }
@@ -11285,7 +11294,7 @@ static inline void perlin_write_GameRuleGetRequest(perlin_writer* w, const Perli
 static inline void perlin_read_GameRuleGetRequest(perlin_reader* r, PerlinGameRuleGetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
 }
 static inline void perlin_write_GameRuleSetRequest(perlin_writer* w, const PerlinGameRuleSetRequest* v) {
@@ -11297,7 +11306,7 @@ static inline void perlin_write_GameRuleSetRequest(perlin_writer* w, const Perli
 static inline void perlin_read_GameRuleSetRequest(perlin_reader* r, PerlinGameRuleSetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->value = (int32_t)perlin_r_i32(r);
 }
@@ -11309,7 +11318,7 @@ static inline void perlin_write_DifficultySetRequest(perlin_writer* w, const Per
 static inline void perlin_read_DifficultySetRequest(perlin_reader* r, PerlinDifficultySetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->difficulty = (PerlinDifficulty)perlin_r_i32(r);
 }
 static inline void perlin_write_ExplodeRequest(perlin_writer* w, const PerlinExplodeRequest* v) {
@@ -11325,7 +11334,7 @@ static inline void perlin_write_ExplodeRequest(perlin_writer* w, const PerlinExp
 static inline void perlin_read_ExplodeRequest(perlin_reader* r, PerlinExplodeRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
@@ -11343,7 +11352,7 @@ static inline void perlin_write_HighestBlockRequest(perlin_writer* w, const Perl
 static inline void perlin_read_HighestBlockRequest(perlin_reader* r, PerlinHighestBlockRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
     v->x = (int32_t)perlin_r_i32(r);
     v->z = (int32_t)perlin_r_i32(r);
@@ -11360,7 +11369,7 @@ static inline void perlin_write_ParticleAtRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_ParticleAtRequest(perlin_reader* r, PerlinParticleAtRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
     v->name = perlin_r_str(r);
     v->x = (double)perlin_r_f64(r);
@@ -11379,7 +11388,7 @@ static inline void perlin_write_DropItemRequest(perlin_writer* w, const PerlinDr
 static inline void perlin_read_DropItemRequest(perlin_reader* r, PerlinDropItemRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
     perlin_read_ServerItem(r, &v->item, a);
     v->x = (double)perlin_r_f64(r);
@@ -11398,7 +11407,7 @@ static inline void perlin_write_EntitySpawnRequest(perlin_writer* w, const Perli
 static inline void perlin_read_EntitySpawnRequest(perlin_reader* r, PerlinEntitySpawnRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->type = perlin_r_str(r);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
@@ -11417,7 +11426,7 @@ static inline void perlin_write_EntityListRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_EntityListRequest(perlin_reader* r, PerlinEntityListRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
     v->z = (double)perlin_r_f64(r);
@@ -11432,7 +11441,7 @@ static inline void perlin_write_EntityListResponse(perlin_writer* w, const Perli
 static inline void perlin_read_EntityListResponse(perlin_reader* r, PerlinEntityListResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_ServerEntity(r, &v->entities, a);
 }
 static inline void perlin_write_EntityRemoveRequest(perlin_writer* w, const PerlinEntityRemoveRequest* v) {
@@ -11443,7 +11452,7 @@ static inline void perlin_write_EntityRemoveRequest(perlin_writer* w, const Perl
 static inline void perlin_read_EntityRemoveRequest(perlin_reader* r, PerlinEntityRemoveRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_EntityDamageRequest(perlin_writer* w, const PerlinEntityDamageRequest* v) {
@@ -11455,7 +11464,7 @@ static inline void perlin_write_EntityDamageRequest(perlin_writer* w, const Perl
 static inline void perlin_read_EntityDamageRequest(perlin_reader* r, PerlinEntityDamageRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
     v->amount = (float)perlin_r_f32(r);
 }
@@ -11470,7 +11479,7 @@ static inline void perlin_write_EntityTeleportRequest(perlin_writer* w, const Pe
 static inline void perlin_read_EntityTeleportRequest(perlin_reader* r, PerlinEntityTeleportRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
@@ -11487,7 +11496,7 @@ static inline void perlin_write_EntitySetVelocityRequest(perlin_writer* w, const
 static inline void perlin_read_EntitySetVelocityRequest(perlin_reader* r, PerlinEntitySetVelocityRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
@@ -11501,7 +11510,7 @@ static inline void perlin_write_EntityInfoRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_EntityInfoRequest(perlin_reader* r, PerlinEntityInfoRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_EntitySetHealthRequest(perlin_writer* w, const PerlinEntitySetHealthRequest* v) {
@@ -11513,7 +11522,7 @@ static inline void perlin_write_EntitySetHealthRequest(perlin_writer* w, const P
 static inline void perlin_read_EntitySetHealthRequest(perlin_reader* r, PerlinEntitySetHealthRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
     v->health = (float)perlin_r_f32(r);
 }
@@ -11525,7 +11534,7 @@ static inline void perlin_write_RunCommandRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_RunCommandRequest(perlin_reader* r, PerlinRunCommandRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->line = perlin_r_str(r);
 }
 static inline void perlin_write_MotdSetRequest(perlin_writer* w, const PerlinMotdSetRequest* v) {
@@ -11536,7 +11545,7 @@ static inline void perlin_write_MotdSetRequest(perlin_writer* w, const PerlinMot
 static inline void perlin_read_MotdSetRequest(perlin_reader* r, PerlinMotdSetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->motd = perlin_r_str(r);
 }
 static inline void perlin_write_LootTableOverrideRequest(perlin_writer* w, const PerlinLootTableOverrideRequest* v) {
@@ -11548,7 +11557,7 @@ static inline void perlin_write_LootTableOverrideRequest(perlin_writer* w, const
 static inline void perlin_read_LootTableOverrideRequest(perlin_reader* r, PerlinLootTableOverrideRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->key = perlin_r_str(r);
     v->json = perlin_r_str(r);
 }
@@ -11560,7 +11569,7 @@ static inline void perlin_write_LootTableGetRequest(perlin_writer* w, const Perl
 static inline void perlin_read_LootTableGetRequest(perlin_reader* r, PerlinLootTableGetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->key = perlin_r_str(r);
 }
 static inline void perlin_write_EventAmendRequest(perlin_writer* w, const PerlinEventAmendRequest* v) {
@@ -11573,7 +11582,7 @@ static inline void perlin_write_EventAmendRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_EventAmendRequest(perlin_reader* r, PerlinEventAmendRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->field = perlin_r_str(r);
     v->number = (double)perlin_r_f64(r);
     v->text = perlin_r_str(r);
@@ -11601,7 +11610,7 @@ static inline void perlin_write_CameraDetachState(perlin_writer* w, const Perlin
 static inline void perlin_read_CameraDetachState(perlin_reader* r, PerlinCameraDetachState* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->mode = (PerlinCameraMode)perlin_r_i32(r);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
@@ -11628,7 +11637,7 @@ static inline void perlin_write_BlockRemapRule(perlin_writer* w, const PerlinBlo
 static inline void perlin_read_BlockRemapRule(perlin_reader* r, PerlinBlockRemapRule* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->match = perlin_r_str(r);
     v->to = perlin_r_str(r);
 }
@@ -11644,7 +11653,7 @@ static inline void perlin_write_BlockRemapData(perlin_writer* w, const PerlinBlo
 static inline void perlin_read_BlockRemapData(perlin_reader* r, PerlinBlockRemapData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
     perlin_read_List_BlockRemapRule(r, &v->rules, a);
     v->onlyListed = (uint8_t)perlin_r_u8(r);
@@ -11669,7 +11678,7 @@ static inline void perlin_write_BonePoseEntry(perlin_writer* w, const PerlinBone
 static inline void perlin_read_BonePoseEntry(perlin_reader* r, PerlinBonePoseEntry* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->bone = perlin_r_str(r);
     v->blend = (PerlinBoneBlend)perlin_r_i32(r);
     v->rx = (float)perlin_r_f32(r);
@@ -11692,7 +11701,7 @@ static inline void perlin_write_BonePoseData(perlin_writer* w, const PerlinBoneP
 static inline void perlin_read_BonePoseData(perlin_reader* r, PerlinBonePoseData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
     v->ticks = (int32_t)perlin_r_i32(r);
     perlin_read_List_BonePoseEntry(r, &v->bones, a);
@@ -11707,7 +11716,7 @@ static inline void perlin_write_AnimationStyleData(perlin_writer* w, const Perli
 static inline void perlin_read_AnimationStyleData(perlin_reader* r, PerlinAnimationStyleData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->firstPerson = (PerlinAnimationStyle)perlin_r_i32(r);
     v->thirdPerson = (PerlinAnimationStyle)perlin_r_i32(r);
     v->ticks = (int32_t)perlin_r_i32(r);
@@ -11733,7 +11742,7 @@ static inline void perlin_write_HandStateData(perlin_writer* w, const PerlinHand
 static inline void perlin_read_HandStateData(perlin_reader* r, PerlinHandStateData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->swing = (float)perlin_r_f32(r);
     v->offSwing = (float)perlin_r_f32(r);
     v->equip = (float)perlin_r_f32(r);
@@ -11760,7 +11769,7 @@ static inline void perlin_write_BlockRemapStateData(perlin_writer* w, const Perl
 static inline void perlin_read_BlockRemapStateData(perlin_reader* r, PerlinBlockRemapStateData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->active = (uint8_t)perlin_r_u8(r);
     v->hidden = (uint32_t)perlin_r_u32(r);
     v->replaced = (uint32_t)perlin_r_u32(r);
@@ -11774,7 +11783,7 @@ static inline void perlin_write_BlockRemapClearRequest(perlin_writer* w, const P
 static inline void perlin_read_BlockRemapClearRequest(perlin_reader* r, PerlinBlockRemapClearRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
 }
 static inline void perlin_write_EntityBonePoseClearRequest(perlin_writer* w, const PerlinEntityBonePoseClearRequest* v) {
@@ -11785,7 +11794,7 @@ static inline void perlin_write_EntityBonePoseClearRequest(perlin_writer* w, con
 static inline void perlin_read_EntityBonePoseClearRequest(perlin_reader* r, PerlinEntityBonePoseClearRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_ContentDrop(perlin_writer* w, const PerlinContentDrop* v) {
@@ -11799,7 +11808,7 @@ static inline void perlin_write_ContentDrop(perlin_writer* w, const PerlinConten
 static inline void perlin_read_ContentDrop(perlin_reader* r, PerlinContentDrop* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->item = perlin_r_str(r);
     v->min = (uint32_t)perlin_r_u32(r);
     v->max = (uint32_t)perlin_r_u32(r);
@@ -11818,7 +11827,7 @@ static inline void perlin_write_ContentSpawn(perlin_writer* w, const PerlinConte
 static inline void perlin_read_ContentSpawn(perlin_reader* r, PerlinContentSpawn* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
     perlin_read_List_Str(r, &v->biomes, a);
     v->weight = (uint32_t)perlin_r_u32(r);
@@ -11843,7 +11852,7 @@ static inline void perlin_write_ContentEntity(perlin_writer* w, const PerlinCont
 static inline void perlin_read_ContentEntity(perlin_reader* r, PerlinContentEntity* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
     v->base = perlin_r_str(r);
     v->health = (float)perlin_r_f32(r);
@@ -11871,7 +11880,7 @@ static inline void perlin_write_ContentItem(perlin_writer* w, const PerlinConten
 static inline void perlin_read_ContentItem(perlin_reader* r, PerlinContentItem* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
     v->base = perlin_r_str(r);
     v->displayName = perlin_r_str(r);
@@ -11895,7 +11904,7 @@ static inline void perlin_write_ContentBlock(perlin_writer* w, const PerlinConte
 static inline void perlin_read_ContentBlock(perlin_reader* r, PerlinContentBlock* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
     v->base = perlin_r_str(r);
     v->hardness = (float)perlin_r_f32(r);
@@ -11922,7 +11931,7 @@ static inline void perlin_write_ContentBiome(perlin_writer* w, const PerlinConte
 static inline void perlin_read_ContentBiome(perlin_reader* r, PerlinContentBiome* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
     v->base = perlin_r_str(r);
     perlin_read_List_Str(r, &v->replaces, a);
@@ -11947,7 +11956,7 @@ static inline void perlin_write_ContentEntry(perlin_writer* w, const PerlinConte
 static inline void perlin_read_ContentEntry(perlin_reader* r, PerlinContentEntry* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->kind = perlin_r_str(r);
     v->id = perlin_r_str(r);
     v->owner = perlin_r_str(r);
@@ -11963,7 +11972,7 @@ static inline void perlin_write_ModChannelMessage(perlin_writer* w, const Perlin
 static inline void perlin_read_ModChannelMessage(perlin_reader* r, PerlinModChannelMessage* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->channel = perlin_r_str(r);
     v->body = perlin_r_bytes(r);
@@ -11978,7 +11987,7 @@ static inline void perlin_write_EventChunkGenerated(perlin_writer* w, const Perl
 static inline void perlin_read_EventChunkGenerated(perlin_reader* r, PerlinEventChunkGenerated* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
     v->x = (int32_t)perlin_r_i32(r);
     v->z = (int32_t)perlin_r_i32(r);
@@ -11993,7 +12002,7 @@ static inline void perlin_write_EventModChannel(perlin_writer* w, const PerlinEv
 static inline void perlin_read_EventModChannel(perlin_reader* r, PerlinEventModChannel* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
     v->channel = perlin_r_str(r);
     v->body = perlin_r_bytes(r);
@@ -12007,7 +12016,7 @@ static inline void perlin_write_ContentUnregisterRequest(perlin_writer* w, const
 static inline void perlin_read_ContentUnregisterRequest(perlin_reader* r, PerlinContentUnregisterRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->kind = perlin_r_str(r);
     v->id = perlin_r_str(r);
 }
@@ -12019,7 +12028,7 @@ static inline void perlin_write_ContentListResponse(perlin_writer* w, const Perl
 static inline void perlin_read_ContentListResponse(perlin_reader* r, PerlinContentListResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_ContentEntry(r, &v->entries, a);
 }
 static inline void perlin_write_EventContentAnnounced(perlin_writer* w, const PerlinEventContentAnnounced* v) {
@@ -12030,7 +12039,7 @@ static inline void perlin_write_EventContentAnnounced(perlin_writer* w, const Pe
 static inline void perlin_read_EventContentAnnounced(perlin_reader* r, PerlinEventContentAnnounced* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->count = (uint32_t)perlin_r_u32(r);
 }
 static inline void perlin_write_ReplayCameraKey(perlin_writer* w, const PerlinReplayCameraKey* v) {
@@ -12049,7 +12058,7 @@ static inline void perlin_write_ReplayCameraKey(perlin_writer* w, const PerlinRe
 static inline void perlin_read_ReplayCameraKey(perlin_reader* r, PerlinReplayCameraKey* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->timeMs = (double)perlin_r_f64(r);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
@@ -12070,7 +12079,7 @@ static inline void perlin_write_ReplayValueKey(perlin_writer* w, const PerlinRep
 static inline void perlin_read_ReplayValueKey(perlin_reader* r, PerlinReplayValueKey* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->timeMs = (double)perlin_r_f64(r);
     v->value = (float)perlin_r_f32(r);
     v->interpolation = (PerlinReplayInterpolation)perlin_r_i32(r);
@@ -12086,7 +12095,7 @@ static inline void perlin_write_ReplayTimelineData(perlin_writer* w, const Perli
 static inline void perlin_read_ReplayTimelineData(perlin_reader* r, PerlinReplayTimelineData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_ReplayCameraKey(r, &v->camera, a);
     perlin_read_List_ReplayValueKey(r, &v->speed, a);
     perlin_read_List_ReplayValueKey(r, &v->timeOfDay, a);
@@ -12116,7 +12125,7 @@ static inline void perlin_write_ReplayExportSettings(perlin_writer* w, const Per
 static inline void perlin_read_ReplayExportSettings(perlin_reader* r, PerlinReplayExportSettings* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->container = perlin_r_str(r);
     v->codec = perlin_r_str(r);
     v->width = (int32_t)perlin_r_i32(r);
@@ -12151,7 +12160,7 @@ static inline void perlin_write_ReplayActionData(perlin_writer* w, const PerlinR
 static inline void perlin_read_ReplayActionData(perlin_reader* r, PerlinReplayActionData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->action = (PerlinReplayAction)perlin_r_i32(r);
     v->path = perlin_r_str(r);
     v->timeMs = (double)perlin_r_f64(r);
@@ -12174,7 +12183,7 @@ static inline void perlin_write_ReplayCommandInfo(perlin_writer* w, const Perlin
 static inline void perlin_read_ReplayCommandInfo(perlin_reader* r, PerlinReplayCommandInfo* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->ticket = (uint64_t)perlin_r_u64(r);
     v->done = (uint8_t)perlin_r_u8(r);
     v->success = (uint8_t)perlin_r_u8(r);
@@ -12207,7 +12216,7 @@ static inline void perlin_write_ReplayStateInfo(perlin_writer* w, const PerlinRe
 static inline void perlin_read_ReplayStateInfo(perlin_reader* r, PerlinReplayStateInfo* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->recording = (uint8_t)perlin_r_u8(r);
     v->recordingMs = (uint32_t)perlin_r_u32(r);
     v->recordingBytes = (uint64_t)perlin_r_u64(r);
@@ -12237,7 +12246,7 @@ static inline void perlin_write_LocalActorVariable(perlin_writer* w, const Perli
 static inline void perlin_read_LocalActorVariable(perlin_reader* r, PerlinLocalActorVariable* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->value = (float)perlin_r_f32(r);
 }
@@ -12262,7 +12271,7 @@ static inline void perlin_write_LocalActorState(perlin_writer* w, const PerlinLo
 static inline void perlin_read_LocalActorState(perlin_reader* r, PerlinLocalActorState* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->type = perlin_r_str(r);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
@@ -12287,7 +12296,7 @@ static inline void perlin_write_LocalActorEntry(perlin_writer* w, const PerlinLo
 static inline void perlin_read_LocalActorEntry(perlin_reader* r, PerlinLocalActorEntry* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint64_t)perlin_r_u64(r);
     perlin_read_LocalActorState(r, &v->state, a);
 }
@@ -12299,7 +12308,7 @@ static inline void perlin_write_ReplayResultRequest(perlin_writer* w, const Perl
 static inline void perlin_read_ReplayResultRequest(perlin_reader* r, PerlinReplayResultRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->ticket = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_LocalActorGetRequest(perlin_writer* w, const PerlinLocalActorGetRequest* v) {
@@ -12310,7 +12319,7 @@ static inline void perlin_write_LocalActorGetRequest(perlin_writer* w, const Per
 static inline void perlin_read_LocalActorGetRequest(perlin_reader* r, PerlinLocalActorGetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_LocalActorRemoveRequest(perlin_writer* w, const PerlinLocalActorRemoveRequest* v) {
@@ -12321,7 +12330,7 @@ static inline void perlin_write_LocalActorRemoveRequest(perlin_writer* w, const 
 static inline void perlin_read_LocalActorRemoveRequest(perlin_reader* r, PerlinLocalActorRemoveRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_LocalActorListResponse(perlin_writer* w, const PerlinLocalActorListResponse* v) {
@@ -12332,7 +12341,7 @@ static inline void perlin_write_LocalActorListResponse(perlin_writer* w, const P
 static inline void perlin_read_LocalActorListResponse(perlin_reader* r, PerlinLocalActorListResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_LocalActorEntry(r, &v->actors, a);
 }
 static inline void perlin_write_GfxLayerConfig(perlin_writer* w, const PerlinGfxLayerConfig* v) {
@@ -12350,7 +12359,7 @@ static inline void perlin_write_GfxLayerConfig(perlin_writer* w, const PerlinGfx
 static inline void perlin_read_GfxLayerConfig(perlin_reader* r, PerlinGfxLayerConfig* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->z = (int32_t)perlin_r_i32(r);
     v->visible = (uint8_t)perlin_r_u8(r);
@@ -12370,7 +12379,7 @@ static inline void perlin_write_GfxLayerInfo(perlin_writer* w, const PerlinGfxLa
 static inline void perlin_read_GfxLayerInfo(perlin_reader* r, PerlinGfxLayerInfo* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_GfxLayerConfig(r, &v->config, a);
     v->geometryBytes = (uint64_t)perlin_r_u64(r);
     v->geometryVersion = (uint64_t)perlin_r_u64(r);
@@ -12388,7 +12397,7 @@ static inline void perlin_write_GfxUsage(perlin_writer* w, const PerlinGfxUsage*
 static inline void perlin_read_GfxUsage(perlin_reader* r, PerlinGfxUsage* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->layers = (uint32_t)perlin_r_u32(r);
     v->textures = (uint32_t)perlin_r_u32(r);
     v->geometryBytes = (uint64_t)perlin_r_u64(r);
@@ -12405,7 +12414,7 @@ static inline void perlin_write_HostBatchCall(perlin_writer* w, const PerlinHost
 static inline void perlin_read_HostBatchCall(perlin_reader* r, PerlinHostBatchCall* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->operation = (uint32_t)perlin_r_u32(r);
     v->request = perlin_r_bytes(r);
 }
@@ -12418,7 +12427,7 @@ static inline void perlin_write_HostBatchResult(perlin_writer* w, const PerlinHo
 static inline void perlin_read_HostBatchResult(perlin_reader* r, PerlinHostBatchResult* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->status = (PerlinStatus)perlin_r_i32(r);
     v->response = perlin_r_bytes(r);
 }
@@ -12432,7 +12441,7 @@ static inline void perlin_write_ResourceLayerInfo(perlin_writer* w, const Perlin
 static inline void perlin_read_ResourceLayerInfo(perlin_reader* r, PerlinResourceLayerInfo* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->index = (uint32_t)perlin_r_u32(r);
     v->name = perlin_r_str(r);
     v->java = (uint8_t)perlin_r_u8(r);
@@ -12446,7 +12455,7 @@ static inline void perlin_write_ResourceLayerSnapshot(perlin_writer* w, const Pe
 static inline void perlin_read_ResourceLayerSnapshot(perlin_reader* r, PerlinResourceLayerSnapshot* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->generation = (uint64_t)perlin_r_u64(r);
     perlin_read_List_ResourceLayerInfo(r, &v->layers, a);
 }
@@ -12458,7 +12467,7 @@ static inline void perlin_write_GfxLayerGetRequest(perlin_writer* w, const Perli
 static inline void perlin_read_GfxLayerGetRequest(perlin_reader* r, PerlinGfxLayerGetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
 }
 static inline void perlin_write_GfxLayerListResponse(perlin_writer* w, const PerlinGfxLayerListResponse* v) {
@@ -12469,7 +12478,7 @@ static inline void perlin_write_GfxLayerListResponse(perlin_writer* w, const Per
 static inline void perlin_read_GfxLayerListResponse(perlin_reader* r, PerlinGfxLayerListResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_GfxLayerInfo(r, &v->layers, a);
 }
 static inline void perlin_write_GfxLayerPatchVerticesRequest(perlin_writer* w, const PerlinGfxLayerPatchVerticesRequest* v) {
@@ -12482,7 +12491,7 @@ static inline void perlin_write_GfxLayerPatchVerticesRequest(perlin_writer* w, c
 static inline void perlin_read_GfxLayerPatchVerticesRequest(perlin_reader* r, PerlinGfxLayerPatchVerticesRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->first = (uint32_t)perlin_r_u32(r);
     perlin_read_List_GfxVertex(r, &v->vertices, a);
@@ -12497,7 +12506,7 @@ static inline void perlin_write_GfxLayerPatchCommandsRequest(perlin_writer* w, c
 static inline void perlin_read_GfxLayerPatchCommandsRequest(perlin_reader* r, PerlinGfxLayerPatchCommandsRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->first = (uint32_t)perlin_r_u32(r);
     perlin_read_List_GfxCmd(r, &v->commands, a);
@@ -12510,7 +12519,7 @@ static inline void perlin_write_BatchReadRequest(perlin_writer* w, const PerlinB
 static inline void perlin_read_BatchReadRequest(perlin_reader* r, PerlinBatchReadRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_HostBatchCall(r, &v->calls, a);
 }
 static inline void perlin_write_BatchReadResponse(perlin_writer* w, const PerlinBatchReadResponse* v) {
@@ -12521,7 +12530,7 @@ static inline void perlin_write_BatchReadResponse(perlin_writer* w, const Perlin
 static inline void perlin_read_BatchReadResponse(perlin_reader* r, PerlinBatchReadResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_HostBatchResult(r, &v->results, a);
 }
 static inline void perlin_write_BatchApplyRequest(perlin_writer* w, const PerlinBatchApplyRequest* v) {
@@ -12532,7 +12541,7 @@ static inline void perlin_write_BatchApplyRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_BatchApplyRequest(perlin_reader* r, PerlinBatchApplyRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_HostBatchCall(r, &v->calls, a);
 }
 static inline void perlin_write_BatchApplyResponse(perlin_writer* w, const PerlinBatchApplyResponse* v) {
@@ -12543,7 +12552,7 @@ static inline void perlin_write_BatchApplyResponse(perlin_writer* w, const Perli
 static inline void perlin_read_BatchApplyResponse(perlin_reader* r, PerlinBatchApplyResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_Status(r, &v->statuses, a);
 }
 static inline void perlin_write_BatchSupportedResponse(perlin_writer* w, const PerlinBatchSupportedResponse* v) {
@@ -12555,7 +12564,7 @@ static inline void perlin_write_BatchSupportedResponse(perlin_writer* w, const P
 static inline void perlin_read_BatchSupportedResponse(perlin_reader* r, PerlinBatchSupportedResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_U32(r, &v->reads, a);
     perlin_read_List_U32(r, &v->writes, a);
 }
@@ -12569,7 +12578,7 @@ static inline void perlin_write_ResourceLayerReadRequest(perlin_writer* w, const
 static inline void perlin_read_ResourceLayerReadRequest(perlin_reader* r, PerlinResourceLayerReadRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->generation = (uint64_t)perlin_r_u64(r);
     v->index = (uint32_t)perlin_r_u32(r);
     v->path = perlin_r_str(r);
@@ -12582,7 +12591,7 @@ static inline void perlin_write_ResourceLayerReadResponse(perlin_writer* w, cons
 static inline void perlin_read_ResourceLayerReadResponse(perlin_reader* r, PerlinResourceLayerReadResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->data = perlin_r_bytes(r);
 }
 static inline void perlin_write_ResourceLayerFilesRequest(perlin_writer* w, const PerlinResourceLayerFilesRequest* v) {
@@ -12596,7 +12605,7 @@ static inline void perlin_write_ResourceLayerFilesRequest(perlin_writer* w, cons
 static inline void perlin_read_ResourceLayerFilesRequest(perlin_reader* r, PerlinResourceLayerFilesRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->generation = (uint64_t)perlin_r_u64(r);
     v->index = (uint32_t)perlin_r_u32(r);
     v->directory = perlin_r_str(r);
@@ -12610,7 +12619,7 @@ static inline void perlin_write_ResourceLayerFilesResponse(perlin_writer* w, con
 static inline void perlin_read_ResourceLayerFilesResponse(perlin_reader* r, PerlinResourceLayerFilesResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_Str(r, &v->files, a);
 }
 static inline void perlin_write_PluginService(perlin_writer* w, const PerlinPluginService* v) {
@@ -12624,7 +12633,7 @@ static inline void perlin_write_PluginService(perlin_writer* w, const PerlinPlug
 static inline void perlin_read_PluginService(perlin_reader* r, PerlinPluginService* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->version = (uint32_t)perlin_r_u32(r);
     v->channel = perlin_r_str(r);
@@ -12639,7 +12648,7 @@ static inline void perlin_write_PluginServiceEntry(perlin_writer* w, const Perli
 static inline void perlin_read_PluginServiceEntry(perlin_reader* r, PerlinPluginServiceEntry* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->plugin = perlin_r_str(r);
     perlin_read_PluginService(r, &v->service, a);
 }
@@ -12658,7 +12667,7 @@ static inline void perlin_write_PluginProfile(perlin_writer* w, const PerlinPlug
 static inline void perlin_read_PluginProfile(perlin_reader* r, PerlinPluginProfile* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->enabled = (uint8_t)perlin_r_u8(r);
     v->events = (uint64_t)perlin_r_u64(r);
     v->eventNanos = (uint64_t)perlin_r_u64(r);
@@ -12676,7 +12685,7 @@ static inline void perlin_write_ServiceRemoveRequest(perlin_writer* w, const Per
 static inline void perlin_read_ServiceRemoveRequest(perlin_reader* r, PerlinServiceRemoveRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
 }
 static inline void perlin_write_ServiceListRequest(perlin_writer* w, const PerlinServiceListRequest* v) {
@@ -12687,7 +12696,7 @@ static inline void perlin_write_ServiceListRequest(perlin_writer* w, const Perli
 static inline void perlin_read_ServiceListRequest(perlin_reader* r, PerlinServiceListRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
 }
 static inline void perlin_write_ServiceListResponse(perlin_writer* w, const PerlinServiceListResponse* v) {
@@ -12698,7 +12707,7 @@ static inline void perlin_write_ServiceListResponse(perlin_writer* w, const Perl
 static inline void perlin_read_ServiceListResponse(perlin_reader* r, PerlinServiceListResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_PluginServiceEntry(r, &v->services, a);
 }
 static inline void perlin_write_PluginProfileEnableRequest(perlin_writer* w, const PerlinPluginProfileEnableRequest* v) {
@@ -12709,7 +12718,7 @@ static inline void perlin_write_PluginProfileEnableRequest(perlin_writer* w, con
 static inline void perlin_read_PluginProfileEnableRequest(perlin_reader* r, PerlinPluginProfileEnableRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->enabled = (uint8_t)perlin_r_u8(r);
 }
 static inline void perlin_write_RuntimeAsset(perlin_writer* w, const PerlinRuntimeAsset* v) {
@@ -12721,7 +12730,7 @@ static inline void perlin_write_RuntimeAsset(perlin_writer* w, const PerlinRunti
 static inline void perlin_read_RuntimeAsset(perlin_reader* r, PerlinRuntimeAsset* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->path = perlin_r_str(r);
     v->data = perlin_r_bytes(r);
 }
@@ -12733,7 +12742,7 @@ static inline void perlin_write_RuntimeAssetsReplaceRequest(perlin_writer* w, co
 static inline void perlin_read_RuntimeAssetsReplaceRequest(perlin_reader* r, PerlinRuntimeAssetsReplaceRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_RuntimeAsset(r, &v->assets, a);
 }
 static inline void perlin_write_RuntimeAssetsListResponse(perlin_writer* w, const PerlinRuntimeAssetsListResponse* v) {
@@ -12744,7 +12753,7 @@ static inline void perlin_write_RuntimeAssetsListResponse(perlin_writer* w, cons
 static inline void perlin_read_RuntimeAssetsListResponse(perlin_reader* r, PerlinRuntimeAssetsListResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_Str(r, &v->paths, a);
 }
 static inline void perlin_write_AudioVoiceData(perlin_writer* w, const PerlinAudioVoiceData* v) {
@@ -12767,7 +12776,7 @@ static inline void perlin_write_AudioVoiceData(perlin_writer* w, const PerlinAud
 static inline void perlin_read_AudioVoiceData(perlin_reader* r, PerlinAudioVoiceData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->sampleRate = (uint32_t)perlin_r_u32(r);
     v->channels = (uint32_t)perlin_r_u32(r);
@@ -12798,7 +12807,7 @@ static inline void perlin_write_AudioVoiceControl(perlin_writer* w, const Perlin
 static inline void perlin_read_AudioVoiceControl(perlin_reader* r, PerlinAudioVoiceControl* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint64_t)perlin_r_u64(r);
     v->volume = (float)perlin_r_f32(r);
     v->pitch = (float)perlin_r_f32(r);
@@ -12818,7 +12827,7 @@ static inline void perlin_write_AudioVoiceSeekRequest(perlin_writer* w, const Pe
 static inline void perlin_read_AudioVoiceSeekRequest(perlin_reader* r, PerlinAudioVoiceSeekRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint64_t)perlin_r_u64(r);
     v->seconds = (float)perlin_r_f32(r);
 }
@@ -12830,7 +12839,7 @@ static inline void perlin_write_AudioVoiceStopRequest(perlin_writer* w, const Pe
 static inline void perlin_read_AudioVoiceStopRequest(perlin_reader* r, PerlinAudioVoiceStopRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_AudioVoiceListResponse(perlin_writer* w, const PerlinAudioVoiceListResponse* v) {
@@ -12841,7 +12850,7 @@ static inline void perlin_write_AudioVoiceListResponse(perlin_writer* w, const P
 static inline void perlin_read_AudioVoiceListResponse(perlin_reader* r, PerlinAudioVoiceListResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_U64(r, &v->ids, a);
 }
 static inline void perlin_write_AudioMixerGetResponse(perlin_writer* w, const PerlinAudioMixerGetResponse* v) {
@@ -12854,7 +12863,7 @@ static inline void perlin_write_AudioMixerGetResponse(perlin_writer* w, const Pe
 static inline void perlin_read_AudioMixerGetResponse(perlin_reader* r, PerlinAudioMixerGetResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_F32(r, &v->gains, a);
     v->activeVoices = (uint32_t)perlin_r_u32(r);
     v->deviceOpen = (uint8_t)perlin_r_u8(r);
@@ -12867,7 +12876,7 @@ static inline void perlin_write_AudioMixerSetRequest(perlin_writer* w, const Per
 static inline void perlin_read_AudioMixerSetRequest(perlin_reader* r, PerlinAudioMixerSetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_F32(r, &v->gains, a);
 }
 static inline void perlin_write_ScreenReplacement(perlin_writer* w, const PerlinScreenReplacement* v) {
@@ -12879,7 +12888,7 @@ static inline void perlin_write_ScreenReplacement(perlin_writer* w, const Perlin
 static inline void perlin_read_ScreenReplacement(perlin_reader* r, PerlinScreenReplacement* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->route = (PerlinScreenRoute)perlin_r_u8(r);
     v->enabled = (uint8_t)perlin_r_u8(r);
 }
@@ -12895,7 +12904,7 @@ static inline void perlin_write_EventScreenReplace(perlin_writer* w, const Perli
 static inline void perlin_read_EventScreenReplace(perlin_reader* r, PerlinEventScreenReplace* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->route = (PerlinScreenRoute)perlin_r_u8(r);
     v->guiWidth = (int32_t)perlin_r_i32(r);
     v->guiHeight = (int32_t)perlin_r_i32(r);
@@ -12910,7 +12919,7 @@ static inline void perlin_write_ScreenReplaceListResponse(perlin_writer* w, cons
 static inline void perlin_read_ScreenReplaceListResponse(perlin_reader* r, PerlinScreenReplaceListResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_ScreenRoute(r, &v->routes, a);
 }
 static inline void perlin_write_VirtualSection(perlin_writer* w, const PerlinVirtualSection* v) {
@@ -12927,7 +12936,7 @@ static inline void perlin_write_VirtualSection(perlin_writer* w, const PerlinVir
 static inline void perlin_read_VirtualSection(perlin_reader* r, PerlinVirtualSection* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->chunkX = (int32_t)perlin_r_i32(r);
     v->chunkZ = (int32_t)perlin_r_i32(r);
     v->sectionY = (int32_t)perlin_r_i32(r);
@@ -12945,7 +12954,7 @@ static inline void perlin_write_VirtualChunkRemoveRequest(perlin_writer* w, cons
 static inline void perlin_read_VirtualChunkRemoveRequest(perlin_reader* r, PerlinVirtualChunkRemoveRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (int32_t)perlin_r_i32(r);
     v->z = (int32_t)perlin_r_i32(r);
 }
@@ -12963,7 +12972,7 @@ static inline void perlin_write_LocalActorTransform(perlin_writer* w, const Perl
 static inline void perlin_read_LocalActorTransform(perlin_reader* r, PerlinLocalActorTransform* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint64_t)perlin_r_u64(r);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
@@ -12982,7 +12991,7 @@ static inline void perlin_write_LocalActorVariableSetRequest(perlin_writer* w, c
 static inline void perlin_read_LocalActorVariableSetRequest(perlin_reader* r, PerlinLocalActorVariableSetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint64_t)perlin_r_u64(r);
     v->name = perlin_r_str(r);
     v->value = (float)perlin_r_f32(r);
@@ -12996,7 +13005,7 @@ static inline void perlin_write_LocalActorVariableRemoveRequest(perlin_writer* w
 static inline void perlin_read_LocalActorVariableRemoveRequest(perlin_reader* r, PerlinLocalActorVariableRemoveRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint64_t)perlin_r_u64(r);
     v->name = perlin_r_str(r);
 }
@@ -13017,7 +13026,7 @@ static inline void perlin_write_ClientPerformanceInfo(perlin_writer* w, const Pe
 static inline void perlin_read_ClientPerformanceInfo(perlin_reader* r, PerlinClientPerformanceInfo* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->renderer = perlin_r_str(r);
     v->fps = (int32_t)perlin_r_i32(r);
     v->frameMsEstimate = (float)perlin_r_f32(r);
@@ -13040,7 +13049,7 @@ static inline void perlin_write_MomentsInfo(perlin_writer* w, const PerlinMoment
 static inline void perlin_read_MomentsInfo(perlin_reader* r, PerlinMomentsInfo* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->optedIn = (uint8_t)perlin_r_u8(r);
     v->capturing = (uint8_t)perlin_r_u8(r);
     v->durationMs = (uint32_t)perlin_r_u32(r);
@@ -13060,7 +13069,7 @@ static inline void perlin_write_ServerTickMetrics(perlin_writer* w, const Perlin
 static inline void perlin_read_ServerTickMetrics(perlin_reader* r, PerlinServerTickMetrics* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->targetTicksPerSecond = (double)perlin_r_f64(r);
     v->frozen = (uint8_t)perlin_r_u8(r);
     v->samples = (uint32_t)perlin_r_u32(r);
@@ -13079,7 +13088,7 @@ static inline void perlin_write_BlockEmissionRule(perlin_writer* w, const Perlin
 static inline void perlin_read_BlockEmissionRule(perlin_reader* r, PerlinBlockEmissionRule* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->block = perlin_r_str(r);
     v->emission = (int32_t)perlin_r_i32(r);
     v->opacity = (int32_t)perlin_r_i32(r);
@@ -13096,7 +13105,7 @@ static inline void perlin_write_ClientLightSample(perlin_writer* w, const Perlin
 static inline void perlin_read_ClientLightSample(perlin_reader* r, PerlinClientLightSample* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->block = (int32_t)perlin_r_i32(r);
     v->sky = (int32_t)perlin_r_i32(r);
     v->emission = (int32_t)perlin_r_i32(r);
@@ -13114,7 +13123,7 @@ static inline void perlin_write_ClientPointLight(perlin_writer* w, const PerlinC
 static inline void perlin_read_ClientPointLight(perlin_reader* r, PerlinClientPointLight* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
     v->z = (double)perlin_r_f64(r);
@@ -13130,7 +13139,7 @@ static inline void perlin_write_ClientLightingStatus(perlin_writer* w, const Per
 static inline void perlin_read_ClientLightingStatus(perlin_reader* r, PerlinClientLightingStatus* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->ownFullbright = (uint8_t)perlin_r_u8(r);
     v->effectiveFullbright = (uint8_t)perlin_r_u8(r);
     perlin_read_List_BlockEmissionRule(r, &v->rules, a);
@@ -13143,7 +13152,7 @@ static inline void perlin_write_ClientFullbrightSetRequest(perlin_writer* w, con
 static inline void perlin_read_ClientFullbrightSetRequest(perlin_reader* r, PerlinClientFullbrightSetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->enabled = (uint8_t)perlin_r_u8(r);
 }
 static inline void perlin_write_ClientBlockLightingReplaceRequest(perlin_writer* w, const PerlinClientBlockLightingReplaceRequest* v) {
@@ -13154,7 +13163,7 @@ static inline void perlin_write_ClientBlockLightingReplaceRequest(perlin_writer*
 static inline void perlin_read_ClientBlockLightingReplaceRequest(perlin_reader* r, PerlinClientBlockLightingReplaceRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_BlockEmissionRule(r, &v->rules, a);
 }
 static inline void perlin_write_ClientLightSampleAtRequest(perlin_writer* w, const PerlinClientLightSampleAtRequest* v) {
@@ -13167,7 +13176,7 @@ static inline void perlin_write_ClientLightSampleAtRequest(perlin_writer* w, con
 static inline void perlin_read_ClientLightSampleAtRequest(perlin_reader* r, PerlinClientLightSampleAtRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
     v->z = (int32_t)perlin_r_i32(r);
@@ -13180,7 +13189,7 @@ static inline void perlin_write_ClientPointLightsReplaceRequest(perlin_writer* w
 static inline void perlin_read_ClientPointLightsReplaceRequest(perlin_reader* r, PerlinClientPointLightsReplaceRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_ClientPointLight(r, &v->lights, a);
 }
 static inline void perlin_write_ClientPointLightsGetResponse(perlin_writer* w, const PerlinClientPointLightsGetResponse* v) {
@@ -13191,7 +13200,7 @@ static inline void perlin_write_ClientPointLightsGetResponse(perlin_writer* w, c
 static inline void perlin_read_ClientPointLightsGetResponse(perlin_reader* r, PerlinClientPointLightsGetResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_ClientPointLight(r, &v->lights, a);
 }
 static inline void perlin_write_ServerSpawnSpec(perlin_writer* w, const PerlinServerSpawnSpec* v) {
@@ -13211,7 +13220,7 @@ static inline void perlin_write_ServerSpawnSpec(perlin_writer* w, const PerlinSe
 static inline void perlin_read_ServerSpawnSpec(perlin_reader* r, PerlinServerSpawnSpec* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->type = perlin_r_str(r);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
     v->x = (double)perlin_r_f64(r);
@@ -13243,7 +13252,7 @@ static inline void perlin_write_ServerActorState(perlin_writer* w, const PerlinS
 static inline void perlin_read_ServerActorState(perlin_reader* r, PerlinServerActorState* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_ServerEntity(r, &v->entity, a);
     v->vx = (double)perlin_r_f64(r);
     v->vy = (double)perlin_r_f64(r);
@@ -13273,7 +13282,7 @@ static inline void perlin_write_ServerActorPose(perlin_writer* w, const PerlinSe
 static inline void perlin_read_ServerActorPose(perlin_reader* r, PerlinServerActorPose* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
@@ -13294,7 +13303,7 @@ static inline void perlin_write_ServerActorAppearance(perlin_writer* w, const Pe
 static inline void perlin_read_ServerActorAppearance(perlin_reader* r, PerlinServerActorAppearance* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
     v->name = perlin_r_str(r);
     v->baby = (uint8_t)perlin_r_u8(r);
@@ -13317,7 +13326,7 @@ static inline void perlin_write_ServerProjectileSpec(perlin_writer* w, const Per
 static inline void perlin_read_ServerProjectileSpec(perlin_reader* r, PerlinServerProjectileSpec* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->kind = (PerlinServerProjectileKind)perlin_r_u8(r);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
     v->x = (double)perlin_r_f64(r);
@@ -13343,7 +13352,7 @@ static inline void perlin_write_ServerActorQueryRequest(perlin_writer* w, const 
 static inline void perlin_read_ServerActorQueryRequest(perlin_reader* r, PerlinServerActorQueryRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
@@ -13360,7 +13369,7 @@ static inline void perlin_write_ServerActorQueryResponse(perlin_writer* w, const
 static inline void perlin_read_ServerActorQueryResponse(perlin_reader* r, PerlinServerActorQueryResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_ServerActorState(r, &v->actors, a);
 }
 static inline void perlin_write_ServerActorGetRequest(perlin_writer* w, const PerlinServerActorGetRequest* v) {
@@ -13371,7 +13380,7 @@ static inline void perlin_write_ServerActorGetRequest(perlin_writer* w, const Pe
 static inline void perlin_read_ServerActorGetRequest(perlin_reader* r, PerlinServerActorGetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_ServerActorVitalsSetRequest(perlin_writer* w, const PerlinServerActorVitalsSetRequest* v) {
@@ -13384,7 +13393,7 @@ static inline void perlin_write_ServerActorVitalsSetRequest(perlin_writer* w, co
 static inline void perlin_read_ServerActorVitalsSetRequest(perlin_reader* r, PerlinServerActorVitalsSetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
     v->health = (float)perlin_r_f32(r);
     v->maxHealth = (float)perlin_r_f32(r);
@@ -13401,7 +13410,7 @@ static inline void perlin_write_ServerFallingBlockSpawnRequest(perlin_writer* w,
 static inline void perlin_read_ServerFallingBlockSpawnRequest(perlin_reader* r, PerlinServerFallingBlockSpawnRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
@@ -13420,7 +13429,7 @@ static inline void perlin_write_ServerCrystalSpawnRequest(perlin_writer* w, cons
 static inline void perlin_read_ServerCrystalSpawnRequest(perlin_reader* r, PerlinServerCrystalSpawnRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
@@ -13435,7 +13444,7 @@ static inline void perlin_write_ServerActorTypesResponse(perlin_writer* w, const
 static inline void perlin_read_ServerActorTypesResponse(perlin_reader* r, PerlinServerActorTypesResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_Str(r, &v->types, a);
 }
 static inline void perlin_write_GpuResourceUsage(perlin_writer* w, const PerlinGpuResourceUsage* v) {
@@ -13456,7 +13465,7 @@ static inline void perlin_write_GpuResourceUsage(perlin_writer* w, const PerlinG
 static inline void perlin_read_GpuResourceUsage(perlin_reader* r, PerlinGpuResourceUsage* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->generation = (uint32_t)perlin_r_u32(r);
     v->packs = (uint32_t)perlin_r_u32(r);
     v->buffers = (uint32_t)perlin_r_u32(r);
@@ -13482,7 +13491,7 @@ static inline void perlin_write_GpuLayerInfo(perlin_writer* w, const PerlinGpuLa
 static inline void perlin_read_GpuLayerInfo(perlin_reader* r, PerlinGpuLayerInfo* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->name = perlin_r_str(r);
     v->stage = (PerlinGpuStage)perlin_r_u8(r);
     v->z = (int32_t)perlin_r_i32(r);
@@ -13507,7 +13516,7 @@ static inline void perlin_write_GpuProfileData(perlin_writer* w, const PerlinGpu
 static inline void perlin_read_GpuProfileData(perlin_reader* r, PerlinGpuProfileData* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->enabled = (uint8_t)perlin_r_u8(r);
     v->timestampSupported = (uint8_t)perlin_r_u8(r);
     v->recordedLayers = (uint64_t)perlin_r_u64(r);
@@ -13527,7 +13536,7 @@ static inline void perlin_write_GpuBufferWriteBatchRequest(perlin_writer* w, con
 static inline void perlin_read_GpuBufferWriteBatchRequest(perlin_reader* r, PerlinGpuBufferWriteBatchRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_GpuBufferWriteRequest(r, &v->writes, a);
 }
 static inline void perlin_write_GpuLayersGetResponse(perlin_writer* w, const PerlinGpuLayersGetResponse* v) {
@@ -13538,7 +13547,7 @@ static inline void perlin_write_GpuLayersGetResponse(perlin_writer* w, const Per
 static inline void perlin_read_GpuLayersGetResponse(perlin_reader* r, PerlinGpuLayersGetResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_GpuLayerInfo(r, &v->layers, a);
 }
 static inline void perlin_write_GpuProfileEnableRequest(perlin_writer* w, const PerlinGpuProfileEnableRequest* v) {
@@ -13549,7 +13558,7 @@ static inline void perlin_write_GpuProfileEnableRequest(perlin_writer* w, const 
 static inline void perlin_read_GpuProfileEnableRequest(perlin_reader* r, PerlinGpuProfileEnableRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->enabled = (uint8_t)perlin_r_u8(r);
 }
 static inline void perlin_write_ReplayJobCancelRequest(perlin_writer* w, const PerlinReplayJobCancelRequest* v) {
@@ -13560,7 +13569,7 @@ static inline void perlin_write_ReplayJobCancelRequest(perlin_writer* w, const P
 static inline void perlin_read_ReplayJobCancelRequest(perlin_reader* r, PerlinReplayJobCancelRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->ticket = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_ReplayJobsGetResponse(perlin_writer* w, const PerlinReplayJobsGetResponse* v) {
@@ -13571,7 +13580,7 @@ static inline void perlin_write_ReplayJobsGetResponse(perlin_writer* w, const Pe
 static inline void perlin_read_ReplayJobsGetResponse(perlin_reader* r, PerlinReplayJobsGetResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_ReplayCommandInfo(r, &v->jobs, a);
 }
 static inline void perlin_write_CustomScreenState(perlin_writer* w, const PerlinCustomScreenState* v) {
@@ -13586,7 +13595,7 @@ static inline void perlin_write_CustomScreenState(perlin_writer* w, const Perlin
 static inline void perlin_read_CustomScreenState(perlin_reader* r, PerlinCustomScreenState* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->open = (uint8_t)perlin_r_u8(r);
     v->owned = (uint8_t)perlin_r_u8(r);
     v->title = perlin_r_str(r);
@@ -13601,7 +13610,7 @@ static inline void perlin_write_CustomScreenButtonsReplaceRequest(perlin_writer*
 static inline void perlin_read_CustomScreenButtonsReplaceRequest(perlin_reader* r, PerlinCustomScreenButtonsReplaceRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_ScreenButtonDef(r, &v->buttons, a);
 }
 static inline void perlin_write_ServerRegionSpec(perlin_writer* w, const PerlinServerRegionSpec* v) {
@@ -13618,7 +13627,7 @@ static inline void perlin_write_ServerRegionSpec(perlin_writer* w, const PerlinS
 static inline void perlin_read_ServerRegionSpec(perlin_reader* r, PerlinServerRegionSpec* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
@@ -13637,7 +13646,7 @@ static inline void perlin_write_ServerRegionSnapshot(perlin_writer* w, const Per
 static inline void perlin_read_ServerRegionSnapshot(perlin_reader* r, PerlinServerRegionSnapshot* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_ServerRegionSpec(r, &v->region, a);
     perlin_read_List_BlockInfo(r, &v->palette, a);
     perlin_read_List_U16(r, &v->indices, a);
@@ -13656,7 +13665,7 @@ static inline void perlin_write_ServerCellEdit(perlin_writer* w, const PerlinSer
 static inline void perlin_read_ServerCellEdit(perlin_reader* r, PerlinServerCellEdit* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->x = (int32_t)perlin_r_i32(r);
     v->y = (int32_t)perlin_r_i32(r);
     v->z = (int32_t)perlin_r_i32(r);
@@ -13674,7 +13683,7 @@ static inline void perlin_write_ServerBlocksApplyRequest(perlin_writer* w, const
 static inline void perlin_read_ServerBlocksApplyRequest(perlin_reader* r, PerlinServerBlocksApplyRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->dimension = (PerlinDimension)perlin_r_i32(r);
     perlin_read_List_ServerCellEdit(r, &v->edits, a);
 }
@@ -13689,7 +13698,7 @@ static inline void perlin_write_ServerActorTraits(perlin_writer* w, const Perlin
 static inline void perlin_read_ServerActorTraits(perlin_reader* r, PerlinServerActorTraits* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
     v->aiEnabled = (uint8_t)perlin_r_u8(r);
     v->attackDamage = (float)perlin_r_f32(r);
@@ -13703,7 +13712,7 @@ static inline void perlin_write_ServerActorTraitsGetRequest(perlin_writer* w, co
 static inline void perlin_read_ServerActorTraitsGetRequest(perlin_reader* r, PerlinServerActorTraitsGetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_ServerRecipeSpec(perlin_writer* w, const PerlinServerRecipeSpec* v) {
@@ -13719,7 +13728,7 @@ static inline void perlin_write_ServerRecipeSpec(perlin_writer* w, const PerlinS
 static inline void perlin_read_ServerRecipeSpec(perlin_reader* r, PerlinServerRecipeSpec* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
     v->width = (uint32_t)perlin_r_u32(r);
     v->height = (uint32_t)perlin_r_u32(r);
@@ -13735,7 +13744,7 @@ static inline void perlin_write_ServerRecipeListResponse(perlin_writer* w, const
 static inline void perlin_read_ServerRecipeListResponse(perlin_reader* r, PerlinServerRecipeListResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_ServerRecipeSpec(r, &v->recipes, a);
 }
 static inline void perlin_write_ServerRecipeRemoveRequest(perlin_writer* w, const PerlinServerRecipeRemoveRequest* v) {
@@ -13746,7 +13755,7 @@ static inline void perlin_write_ServerRecipeRemoveRequest(perlin_writer* w, cons
 static inline void perlin_read_ServerRecipeRemoveRequest(perlin_reader* r, PerlinServerRecipeRemoveRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = perlin_r_str(r);
 }
 static inline void perlin_write_ServerContentOwnedResponse(perlin_writer* w, const PerlinServerContentOwnedResponse* v) {
@@ -13757,7 +13766,7 @@ static inline void perlin_write_ServerContentOwnedResponse(perlin_writer* w, con
 static inline void perlin_read_ServerContentOwnedResponse(perlin_reader* r, PerlinServerContentOwnedResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_ContentEntry(r, &v->entries, a);
 }
 static inline void perlin_write_RemoteApiInfo(perlin_writer* w, const PerlinRemoteApiInfo* v) {
@@ -13770,7 +13779,7 @@ static inline void perlin_write_RemoteApiInfo(perlin_writer* w, const PerlinRemo
 static inline void perlin_read_RemoteApiInfo(perlin_reader* r, PerlinRemoteApiInfo* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->negotiated = (uint8_t)perlin_r_u8(r);
     v->revision = (uint32_t)perlin_r_u32(r);
     perlin_read_List_Str(r, &v->features, a);
@@ -13783,7 +13792,7 @@ static inline void perlin_write_ServerClientApiGetRequest(perlin_writer* w, cons
 static inline void perlin_read_ServerClientApiGetRequest(perlin_reader* r, PerlinServerClientApiGetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->player = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_TimerSpec(perlin_writer* w, const PerlinTimerSpec* v) {
@@ -13796,7 +13805,7 @@ static inline void perlin_write_TimerSpec(perlin_writer* w, const PerlinTimerSpe
 static inline void perlin_read_TimerSpec(perlin_reader* r, PerlinTimerSpec* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->delayMs = (uint32_t)perlin_r_u32(r);
     v->periodMs = (uint32_t)perlin_r_u32(r);
@@ -13812,7 +13821,7 @@ static inline void perlin_write_TimerInfo(perlin_writer* w, const PerlinTimerInf
 static inline void perlin_read_TimerInfo(perlin_reader* r, PerlinTimerInfo* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->remainingMs = (uint64_t)perlin_r_u64(r);
     v->periodMs = (uint32_t)perlin_r_u32(r);
@@ -13826,7 +13835,7 @@ static inline void perlin_write_TimerListResponse(perlin_writer* w, const Perlin
 static inline void perlin_read_TimerListResponse(perlin_reader* r, PerlinTimerListResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_TimerInfo(r, &v->timers, a);
 }
 static inline void perlin_write_TimerAcknowledgeRequest(perlin_writer* w, const PerlinTimerAcknowledgeRequest* v) {
@@ -13838,7 +13847,7 @@ static inline void perlin_write_TimerAcknowledgeRequest(perlin_writer* w, const 
 static inline void perlin_read_TimerAcknowledgeRequest(perlin_reader* r, PerlinTimerAcknowledgeRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->count = (uint32_t)perlin_r_u32(r);
 }
@@ -13850,7 +13859,7 @@ static inline void perlin_write_TimerCancelRequest(perlin_writer* w, const Perli
 static inline void perlin_read_TimerCancelRequest(perlin_reader* r, PerlinTimerCancelRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
 }
 static inline void perlin_write_DataJobSpec(perlin_writer* w, const PerlinDataJobSpec* v) {
@@ -13864,7 +13873,7 @@ static inline void perlin_write_DataJobSpec(perlin_writer* w, const PerlinDataJo
 static inline void perlin_read_DataJobSpec(perlin_reader* r, PerlinDataJobSpec* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->kind = (PerlinDataJobKind)perlin_r_u8(r);
     v->input = perlin_r_bytes(r);
@@ -13882,7 +13891,7 @@ static inline void perlin_write_DataJobInfo(perlin_writer* w, const PerlinDataJo
 static inline void perlin_read_DataJobInfo(perlin_reader* r, PerlinDataJobInfo* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
     v->kind = (PerlinDataJobKind)perlin_r_u8(r);
     v->state = (PerlinDataJobState)perlin_r_u8(r);
@@ -13898,7 +13907,7 @@ static inline void perlin_write_DataJobResult(perlin_writer* w, const PerlinData
 static inline void perlin_read_DataJobResult(perlin_reader* r, PerlinDataJobResult* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_DataJobInfo(r, &v->info, a);
     v->output = perlin_r_bytes(r);
 }
@@ -13910,7 +13919,7 @@ static inline void perlin_write_DataJobListResponse(perlin_writer* w, const Perl
 static inline void perlin_read_DataJobListResponse(perlin_reader* r, PerlinDataJobListResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_DataJobInfo(r, &v->jobs, a);
 }
 static inline void perlin_write_DataJobGetRequest(perlin_writer* w, const PerlinDataJobGetRequest* v) {
@@ -13921,7 +13930,7 @@ static inline void perlin_write_DataJobGetRequest(perlin_writer* w, const Perlin
 static inline void perlin_read_DataJobGetRequest(perlin_reader* r, PerlinDataJobGetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
 }
 static inline void perlin_write_DataJobCancelRequest(perlin_writer* w, const PerlinDataJobCancelRequest* v) {
@@ -13932,7 +13941,7 @@ static inline void perlin_write_DataJobCancelRequest(perlin_writer* w, const Per
 static inline void perlin_read_DataJobCancelRequest(perlin_reader* r, PerlinDataJobCancelRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
 }
 static inline void perlin_write_DataJobReleaseRequest(perlin_writer* w, const PerlinDataJobReleaseRequest* v) {
@@ -13943,7 +13952,7 @@ static inline void perlin_write_DataJobReleaseRequest(perlin_writer* w, const Pe
 static inline void perlin_read_DataJobReleaseRequest(perlin_reader* r, PerlinDataJobReleaseRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->id = (uint32_t)perlin_r_u32(r);
 }
 static inline void perlin_write_WorldVolumeSnapshot(perlin_writer* w, const PerlinWorldVolumeSnapshot* v) {
@@ -13958,7 +13967,7 @@ static inline void perlin_write_WorldVolumeSnapshot(perlin_writer* w, const Perl
 static inline void perlin_read_WorldVolumeSnapshot(perlin_reader* r, PerlinWorldVolumeSnapshot* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_ServerRegionSpec(r, &v->region, a);
     perlin_read_List_BlockInfo(r, &v->palette, a);
     perlin_read_List_U16(r, &v->primary, a);
@@ -13978,7 +13987,7 @@ static inline void perlin_write_ServerNavigationGoal(perlin_writer* w, const Per
 static inline void perlin_read_ServerNavigationGoal(perlin_reader* r, PerlinServerNavigationGoal* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
     v->x = (double)perlin_r_f64(r);
     v->y = (double)perlin_r_f64(r);
@@ -13994,7 +14003,7 @@ static inline void perlin_write_ServerActorNavigationGetRequest(perlin_writer* w
 static inline void perlin_read_ServerActorNavigationGetRequest(perlin_reader* r, PerlinServerActorNavigationGetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_ServerActorHeldItemSetRequest(perlin_writer* w, const PerlinServerActorHeldItemSetRequest* v) {
@@ -14006,7 +14015,7 @@ static inline void perlin_write_ServerActorHeldItemSetRequest(perlin_writer* w, 
 static inline void perlin_read_ServerActorHeldItemSetRequest(perlin_reader* r, PerlinServerActorHeldItemSetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
     v->item = perlin_r_str(r);
 }
@@ -14018,7 +14027,7 @@ static inline void perlin_write_ServerActorHeldItemGetRequest(perlin_writer* w, 
 static inline void perlin_read_ServerActorHeldItemGetRequest(perlin_reader* r, PerlinServerActorHeldItemGetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_ServerActorHeldItemGetResponse(perlin_writer* w, const PerlinServerActorHeldItemGetResponse* v) {
@@ -14029,7 +14038,7 @@ static inline void perlin_write_ServerActorHeldItemGetResponse(perlin_writer* w,
 static inline void perlin_read_ServerActorHeldItemGetResponse(perlin_reader* r, PerlinServerActorHeldItemGetResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->item = perlin_r_str(r);
 }
 static inline void perlin_write_ServerMobStatus(perlin_writer* w, const PerlinServerMobStatus* v) {
@@ -14042,7 +14051,7 @@ static inline void perlin_write_ServerMobStatus(perlin_writer* w, const PerlinSe
 static inline void perlin_read_ServerMobStatus(perlin_reader* r, PerlinServerMobStatus* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->effect = (PerlinEffectId)perlin_r_i32(r);
     v->amplifier = (int32_t)perlin_r_i32(r);
     v->ticks = (int32_t)perlin_r_i32(r);
@@ -14055,7 +14064,7 @@ static inline void perlin_write_ServerActorEffectsGetRequest(perlin_writer* w, c
 static inline void perlin_read_ServerActorEffectsGetRequest(perlin_reader* r, PerlinServerActorEffectsGetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_ServerActorEffectsGetResponse(perlin_writer* w, const PerlinServerActorEffectsGetResponse* v) {
@@ -14066,7 +14075,7 @@ static inline void perlin_write_ServerActorEffectsGetResponse(perlin_writer* w, 
 static inline void perlin_read_ServerActorEffectsGetResponse(perlin_reader* r, PerlinServerActorEffectsGetResponse* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     perlin_read_List_ServerMobStatus(r, &v->effects, a);
 }
 static inline void perlin_write_ServerActorEffectSetRequest(perlin_writer* w, const PerlinServerActorEffectSetRequest* v) {
@@ -14080,7 +14089,7 @@ static inline void perlin_write_ServerActorEffectSetRequest(perlin_writer* w, co
 static inline void perlin_read_ServerActorEffectSetRequest(perlin_reader* r, PerlinServerActorEffectSetRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
     v->effect = (PerlinEffectId)perlin_r_i32(r);
     v->amplifier = (int32_t)perlin_r_i32(r);
@@ -14094,7 +14103,7 @@ static inline void perlin_write_ServerActorEffectsClearRequest(perlin_writer* w,
 static inline void perlin_read_ServerActorEffectsClearRequest(perlin_reader* r, PerlinServerActorEffectsClearRequest* v, perlin_arena* a) {
     (void)r;
     (void)a;
-    __builtin_memset(v, 0, sizeof *v);
+    PERLIN_ABI_MEMSET(v, 0, sizeof *v);
     v->entity = (uint64_t)perlin_r_u64(r);
 }
 static inline void perlin_write_Pair_I32_I32(perlin_writer* w, const PerlinPair_I32_I32* v) {
@@ -20072,6 +20081,9 @@ static inline int perlin_decode_event_screen_replace_frame(const void* data, uin
     perlin_read_EventScreenReplace(&rb_, out, a);
     return rb_.failed ? -3 : 0;
 }
+
+#undef PERLIN_ABI_MEMCPY
+#undef PERLIN_ABI_MEMSET
 
 #ifdef __cplusplus
 }

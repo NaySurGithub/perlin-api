@@ -25,10 +25,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Configure SDK tests
         run: cmake -S . -B build -DPERLIN_API_BUILD_TESTS=ON
-      - name: Compile the typed host adapter with MSVC
-        run: cmake --build build --config Release --target perlin_api_host_dispatch_test perlin_api_extensions_test
-      - name: Check host success, failure and permission semantics
-        run: ctest --test-dir build -C Release -R "^perlin_api_(host_dispatch|extensions)_test$" --output-on-failure
+      - name: Compile the typed host adapter and generated C ABI with MSVC
+        run: cmake --build build --config Release --target perlin_api_host_dispatch_test perlin_api_extensions_test perlin_api_c_header_test perlin_api_c_header_cpp_test
+      - name: Check host dispatch and C/C++ ABI portability
+        run: ctest --test-dir build -C Release -R "^perlin_api_(host_dispatch|extensions|c_header|c_header_cpp)_test$" --output-on-failure
 
   host:
     runs-on: ubuntu-24.04
