@@ -920,4 +920,175 @@ namespace perlin::api {
     inline ::perlin::Result<bool> post_effect_available() {
         return ::perlin::call<::perlin::abi::Op::PostEffectAvailable>();
     }
+    inline ::perlin::Result<::perlin::abi::ClientPerformanceInfo> client_performance_get() {
+        return ::perlin::call<::perlin::abi::Op::ClientPerformanceGet>();
+    }
+    inline ::perlin::Result<::perlin::abi::MomentsInfo> moments_status() {
+        return ::perlin::call<::perlin::abi::Op::MomentsStatus>();
+    }
+    inline ::perlin::Result<void> moments_save() {
+        return ::perlin::call<::perlin::abi::Op::MomentsSave>();
+    }
+    inline ::perlin::Result<::perlin::abi::ServerTickMetrics> server_tick_metrics_get() {
+        return ::perlin::call<::perlin::abi::Op::ServerTickMetricsGet>();
+    }
+    inline ::perlin::Result<void> client_fullbright_set(bool enabled) {
+        return ::perlin::call<::perlin::abi::Op::ClientFullbrightSet>(::perlin::abi::ClientFullbrightSetRequest{enabled});
+    }
+    inline ::perlin::Result<::perlin::abi::ClientLightingStatus> client_lighting_get() {
+        return ::perlin::call<::perlin::abi::Op::ClientLightingGet>();
+    }
+    inline ::perlin::Result<void> client_block_lighting_replace(std::vector<::perlin::abi::BlockEmissionRule> rules) {
+        return ::perlin::call<::perlin::abi::Op::ClientBlockLightingReplace>(::perlin::abi::ClientBlockLightingReplaceRequest{std::move(rules)});
+    }
+    inline ::perlin::Result<::perlin::abi::ClientLightSample> client_light_sample_at(int32_t x, int32_t y, int32_t z) {
+        return ::perlin::call<::perlin::abi::Op::ClientLightSampleAt>(::perlin::abi::ClientLightSampleAtRequest{x, y, z});
+    }
+    inline ::perlin::Result<void> client_point_lights_replace(std::vector<::perlin::abi::ClientPointLight> lights) {
+        return ::perlin::call<::perlin::abi::Op::ClientPointLightsReplace>(::perlin::abi::ClientPointLightsReplaceRequest{std::move(lights)});
+    }
+    inline ::perlin::Result<::perlin::abi::ClientPointLightsGetResponse> client_point_lights_get() {
+        return ::perlin::call<::perlin::abi::Op::ClientPointLightsGet>();
+    }
+    inline ::perlin::Result<uint64_t> server_actor_spawn(const ::perlin::abi::ServerSpawnSpec& request) {
+        return ::perlin::call<::perlin::abi::Op::ServerActorSpawn>(request);
+    }
+    inline ::perlin::Result<::perlin::abi::ServerActorQueryResponse> server_actor_query(::perlin::abi::Dimension dimension, double x, double y, double z, double radius, std::string type, uint32_t limit) {
+        return ::perlin::call<::perlin::abi::Op::ServerActorQuery>(::perlin::abi::ServerActorQueryRequest{dimension, x, y, z, radius, std::move(type), limit});
+    }
+    inline ::perlin::Result<::perlin::abi::ServerActorState> server_actor_get(uint64_t entity) {
+        return ::perlin::call<::perlin::abi::Op::ServerActorGet>(::perlin::abi::ServerActorGetRequest{entity});
+    }
+    inline ::perlin::Result<void> server_actor_pose_set(const ::perlin::abi::ServerActorPose& request) {
+        return ::perlin::call<::perlin::abi::Op::ServerActorPoseSet>(request);
+    }
+    inline ::perlin::Result<void> server_actor_appearance_set(const ::perlin::abi::ServerActorAppearance& request) {
+        return ::perlin::call<::perlin::abi::Op::ServerActorAppearanceSet>(request);
+    }
+    inline ::perlin::Result<void> server_actor_vitals_set(uint64_t entity, float health, float maxHealth) {
+        return ::perlin::call<::perlin::abi::Op::ServerActorVitalsSet>(::perlin::abi::ServerActorVitalsSetRequest{entity, health, maxHealth});
+    }
+    inline ::perlin::Result<uint64_t> server_projectile_spawn(const ::perlin::abi::ServerProjectileSpec& request) {
+        return ::perlin::call<::perlin::abi::Op::ServerProjectileSpawn>(request);
+    }
+    inline ::perlin::Result<uint64_t> server_falling_block_spawn(::perlin::abi::Dimension dimension, double x, double y, double z, std::string block) {
+        return ::perlin::call<::perlin::abi::Op::ServerFallingBlockSpawn>(::perlin::abi::ServerFallingBlockSpawnRequest{dimension, x, y, z, std::move(block)});
+    }
+    inline ::perlin::Result<uint64_t> server_crystal_spawn(::perlin::abi::Dimension dimension, double x, double y, double z, bool showBase) {
+        return ::perlin::call<::perlin::abi::Op::ServerCrystalSpawn>(::perlin::abi::ServerCrystalSpawnRequest{dimension, x, y, z, showBase});
+    }
+    inline ::perlin::Result<::perlin::abi::ServerActorTypesResponse> server_actor_types() {
+        return ::perlin::call<::perlin::abi::Op::ServerActorTypes>();
+    }
+    inline ::perlin::Result<void> gpu_buffer_write_batch(std::vector<::perlin::abi::GpuBufferWriteRequest> writes) {
+        return ::perlin::call<::perlin::abi::Op::GpuBufferWriteBatch>(::perlin::abi::GpuBufferWriteBatchRequest{std::move(writes)});
+    }
+    inline ::perlin::Result<::perlin::abi::GpuResourceUsage> gpu_resources_get() {
+        return ::perlin::call<::perlin::abi::Op::GpuResourcesGet>();
+    }
+    inline ::perlin::Result<::perlin::abi::GpuLayersGetResponse> gpu_layers_get() {
+        return ::perlin::call<::perlin::abi::Op::GpuLayersGet>();
+    }
+    inline ::perlin::Result<void> gpu_profile_enable(bool enabled) {
+        return ::perlin::call<::perlin::abi::Op::GpuProfileEnable>(::perlin::abi::GpuProfileEnableRequest{enabled});
+    }
+    inline ::perlin::Result<::perlin::abi::GpuProfileData> gpu_profile_get() {
+        return ::perlin::call<::perlin::abi::Op::GpuProfileGet>();
+    }
+    inline ::perlin::Result<void> replay_job_cancel(uint64_t ticket) {
+        return ::perlin::call<::perlin::abi::Op::ReplayJobCancel>(::perlin::abi::ReplayJobCancelRequest{ticket});
+    }
+    inline ::perlin::Result<::perlin::abi::ReplayJobsGetResponse> replay_jobs_get() {
+        return ::perlin::call<::perlin::abi::Op::ReplayJobsGet>();
+    }
+    inline ::perlin::Result<::perlin::abi::CustomScreenState> custom_screen_get() {
+        return ::perlin::call<::perlin::abi::Op::CustomScreenGet>();
+    }
+    inline ::perlin::Result<void> custom_screen_buttons_replace(std::vector<::perlin::abi::ScreenButtonDef> buttons) {
+        return ::perlin::call<::perlin::abi::Op::CustomScreenButtonsReplace>(::perlin::abi::CustomScreenButtonsReplaceRequest{std::move(buttons)});
+    }
+    inline ::perlin::Result<::perlin::abi::ServerRegionSnapshot> server_region_read(const ::perlin::abi::ServerRegionSpec& request) {
+        return ::perlin::call<::perlin::abi::Op::ServerRegionRead>(request);
+    }
+    inline ::perlin::Result<uint32_t> server_blocks_apply(::perlin::abi::Dimension dimension, std::vector<::perlin::abi::ServerCellEdit> edits) {
+        return ::perlin::call<::perlin::abi::Op::ServerBlocksApply>(::perlin::abi::ServerBlocksApplyRequest{dimension, std::move(edits)});
+    }
+    inline ::perlin::Result<::perlin::abi::ServerActorTraits> server_actor_traits_get(uint64_t entity) {
+        return ::perlin::call<::perlin::abi::Op::ServerActorTraitsGet>(::perlin::abi::ServerActorTraitsGetRequest{entity});
+    }
+    inline ::perlin::Result<void> server_actor_traits_set(const ::perlin::abi::ServerActorTraits& request) {
+        return ::perlin::call<::perlin::abi::Op::ServerActorTraitsSet>(request);
+    }
+    inline ::perlin::Result<uint32_t> server_recipe_register(const ::perlin::abi::ServerRecipeSpec& request) {
+        return ::perlin::call<::perlin::abi::Op::ServerRecipeRegister>(request);
+    }
+    inline ::perlin::Result<::perlin::abi::ServerRecipeListResponse> server_recipe_list() {
+        return ::perlin::call<::perlin::abi::Op::ServerRecipeList>();
+    }
+    inline ::perlin::Result<void> server_recipe_remove(std::string id) {
+        return ::perlin::call<::perlin::abi::Op::ServerRecipeRemove>(::perlin::abi::ServerRecipeRemoveRequest{std::move(id)});
+    }
+    inline ::perlin::Result<::perlin::abi::ServerContentOwnedResponse> server_content_owned() {
+        return ::perlin::call<::perlin::abi::Op::ServerContentOwned>();
+    }
+    inline ::perlin::Result<::perlin::abi::RemoteApiInfo> remote_api_get() {
+        return ::perlin::call<::perlin::abi::Op::RemoteApiGet>();
+    }
+    inline ::perlin::Result<::perlin::abi::RemoteApiInfo> server_client_api_get(uint64_t player) {
+        return ::perlin::call<::perlin::abi::Op::ServerClientApiGet>(::perlin::abi::ServerClientApiGetRequest{player});
+    }
+    inline ::perlin::Result<void> timer_set(const ::perlin::abi::TimerSpec& request) {
+        return ::perlin::call<::perlin::abi::Op::TimerSet>(request);
+    }
+    inline ::perlin::Result<::perlin::abi::TimerListResponse> timer_list() {
+        return ::perlin::call<::perlin::abi::Op::TimerList>();
+    }
+    inline ::perlin::Result<void> timer_acknowledge(uint32_t id, uint32_t count) {
+        return ::perlin::call<::perlin::abi::Op::TimerAcknowledge>(::perlin::abi::TimerAcknowledgeRequest{id, count});
+    }
+    inline ::perlin::Result<void> timer_cancel(uint32_t id) {
+        return ::perlin::call<::perlin::abi::Op::TimerCancel>(::perlin::abi::TimerCancelRequest{id});
+    }
+    inline ::perlin::Result<void> data_job_submit(const ::perlin::abi::DataJobSpec& request) {
+        return ::perlin::call<::perlin::abi::Op::DataJobSubmit>(request);
+    }
+    inline ::perlin::Result<::perlin::abi::DataJobListResponse> data_job_list() {
+        return ::perlin::call<::perlin::abi::Op::DataJobList>();
+    }
+    inline ::perlin::Result<::perlin::abi::DataJobResult> data_job_get(uint32_t id) {
+        return ::perlin::call<::perlin::abi::Op::DataJobGet>(::perlin::abi::DataJobGetRequest{id});
+    }
+    inline ::perlin::Result<void> data_job_cancel(uint32_t id) {
+        return ::perlin::call<::perlin::abi::Op::DataJobCancel>(::perlin::abi::DataJobCancelRequest{id});
+    }
+    inline ::perlin::Result<void> data_job_release(uint32_t id) {
+        return ::perlin::call<::perlin::abi::Op::DataJobRelease>(::perlin::abi::DataJobReleaseRequest{id});
+    }
+    inline ::perlin::Result<::perlin::abi::WorldVolumeSnapshot> client_region_snapshot(const ::perlin::abi::ServerRegionSpec& request) {
+        return ::perlin::call<::perlin::abi::Op::ClientRegionSnapshot>(request);
+    }
+    inline ::perlin::Result<::perlin::abi::WorldVolumeSnapshot> server_region_snapshot_full(const ::perlin::abi::ServerRegionSpec& request) {
+        return ::perlin::call<::perlin::abi::Op::ServerRegionSnapshotFull>(request);
+    }
+    inline ::perlin::Result<void> server_actor_navigate(const ::perlin::abi::ServerNavigationGoal& request) {
+        return ::perlin::call<::perlin::abi::Op::ServerActorNavigate>(request);
+    }
+    inline ::perlin::Result<::perlin::abi::ServerNavigationGoal> server_actor_navigation_get(uint64_t entity) {
+        return ::perlin::call<::perlin::abi::Op::ServerActorNavigationGet>(::perlin::abi::ServerActorNavigationGetRequest{entity});
+    }
+    inline ::perlin::Result<void> server_actor_held_item_set(uint64_t entity, std::string item) {
+        return ::perlin::call<::perlin::abi::Op::ServerActorHeldItemSet>(::perlin::abi::ServerActorHeldItemSetRequest{entity, std::move(item)});
+    }
+    inline ::perlin::Result<::perlin::abi::ServerActorHeldItemGetResponse> server_actor_held_item_get(uint64_t entity) {
+        return ::perlin::call<::perlin::abi::Op::ServerActorHeldItemGet>(::perlin::abi::ServerActorHeldItemGetRequest{entity});
+    }
+    inline ::perlin::Result<::perlin::abi::ServerActorEffectsGetResponse> server_actor_effects_get(uint64_t entity) {
+        return ::perlin::call<::perlin::abi::Op::ServerActorEffectsGet>(::perlin::abi::ServerActorEffectsGetRequest{entity});
+    }
+    inline ::perlin::Result<void> server_actor_effect_set(uint64_t entity, ::perlin::abi::EffectId effect, int32_t amplifier, int32_t ticks) {
+        return ::perlin::call<::perlin::abi::Op::ServerActorEffectSet>(::perlin::abi::ServerActorEffectSetRequest{entity, effect, amplifier, ticks});
+    }
+    inline ::perlin::Result<void> server_actor_effects_clear(uint64_t entity) {
+        return ::perlin::call<::perlin::abi::Op::ServerActorEffectsClear>(::perlin::abi::ServerActorEffectsClearRequest{entity});
+    }
 }

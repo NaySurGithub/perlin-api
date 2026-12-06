@@ -1,0 +1,40 @@
+# Revision 7: scoped light controls and authoritative dimension-aware actors.
+struct BlockEmissionRule @since(7) {
+    block: string @doc("Exact namespaced identifier, all its states; short names mean minecraft namespace");
+    emission: i32 = -1 @doc("0..15; -1 leaves vanilla or pack value unchanged");
+    opacity: i32 = -1 @doc("0..15 light attenuation; does not change collision or face occlusion geometry");
+}
+struct ClientLightSample @since(7) { block: i32; sky: i32; emission: i32; opacity: i32; renderedFullbright: bool; }
+struct ClientPointLight @since(7) { x: f64; y: f64; z: f64; level: f32 = 15; }
+struct ClientLightingStatus @since(7) { ownFullbright: bool; effectiveFullbright: bool; rules: list<BlockEmissionRule>; }
+op ClientFullbrightSet = 0x8400 @since(7) @hosts(client) @permission(Control) @category(render) (enabled: bool) @doc("Force both light channels to 15 in terrain and actors and use a white lightmap; client visual only, not server lighting. Shadows and arbitrary shader-authored lighting remain independent. Released on plugin unload");
+op ClientLightingGet = 0x8401 @since(7) @hosts(client) @category(render) -> ClientLightingStatus;
+op ClientBlockLightingReplace = 0x8402 @since(7) @hosts(client) @permission(Control) @category(render) (rules: list<BlockEmissionRule>) @doc("Replace your exact-name block light rules atomically, including real client light propagation. Empty restores defaults. At most 256 per plugin; conflicts resolved by lexically first plugin name per field");
+op ClientLightSampleAt = 0x8403 @since(7) @hosts(client) @category(world) (x: i32, y: i32, z: i32) -> ClientLightSample @doc("Read propagated static light in a loaded cell; excludes moving point lights; may return Unavailable during contention");
+op ClientPointLightsReplace = 0x8404 @since(7) @hosts(client) @permission(Control) @category(render) (lights: list<ClientPointLight>) @doc("Replace own position-specific moving lights in the current world and dimension. Up to 32 per plugin, nearest lights share the renderer budget. Local visual only; cleared on unload or world change");
+op ClientPointLightsGet = 0x8405 @since(7) @hosts(client) @category(render) -> (lights: list<ClientPointLight>);
+struct ServerSpawnSpec @since(7) {
+    type: string; dimension: Dimension = Overworld; x: f64; y: f64; z: f64;
+    yaw: f32 = 0; pitch: f32 = 0; baby: bool = false; persistent: bool = true; name: string;
+}
+struct ServerActorState @since(7) {
+    entity: ServerEntity; vx: f64; vy: f64; vz: f64; pitch: f32; headYaw: f32;
+    name: string; persistent: bool; onGround: bool; variant: i32; color: i32; kind: i32; age: i32;
+}
+struct ServerActorPose @since(7) { entity: u64; x: f64; y: f64; z: f64; yaw: f32; pitch: f32; headYaw: f32; keepVelocity: bool = false; }
+struct ServerActorAppearance @since(7) { entity: u64; name: string; baby: bool; persistent: bool; }
+enum ServerProjectileKind: u8 @since(7) { Arrow = 0; Snowball = 1; Egg = 2; EnderPearl = 3; ExperienceBottle = 4; DragonFireball = 5; Trident = 7; WindCharge = 8; Firework = 11; }
+struct ServerProjectileSpec @since(7) {
+    kind: ServerProjectileKind = Arrow; dimension: Dimension = Overworld; x: f64; y: f64; z: f64;
+    vx: f64; vy: f64; vz: f64; owner: u64 = 0; pickup: bool = false;
+}
+op ServerActorSpawn = 0x8410 @since(7) @hosts(server) @permission(World) @category(entity) ServerSpawnSpec -> u64 @doc("Spawn a registered mob in a loaded chunk with initial pose and metadata before broadcasting; returns authoritative runtime ID. Spawn hooks can cancel");
+op ServerActorQuery = 0x8411 @since(7) @hosts(server) @category(entity) (dimension: Dimension, x: f64, y: f64, z: f64, radius: f64, type: string, limit: u32) -> (actors: list<ServerActorState>) @doc("Dimension-filtered living actors, including special actor kinds. Radius 0 means unbounded; limit 1..1024");
+op ServerActorGet = 0x8412 @since(7) @hosts(server) @category(entity) (entity: u64) -> ServerActorState;
+op ServerActorPoseSet = 0x8413 @since(7) @hosts(server) @permission(World) @category(entity) ServerActorPose @doc("Teleport and rotate an actor in its current dimension, clear old navigation, and synchronize motion. Target chunk must be loaded");
+op ServerActorAppearanceSet = 0x8414 @since(7) @hosts(server) @permission(World) @category(entity) ServerActorAppearance @doc("Set a living mob's custom name, age and persistence, with metadata broadcast; empty name clears it");
+op ServerActorVitalsSet = 0x8415 @since(7) @hosts(server) @permission(World) @category(entity) (entity: u64, health: f32, maxHealth: f32) @doc("Set authoritative health and maximum health for a living mob; health 0 kills normally. Max health in 1..2048");
+op ServerProjectileSpawn = 0x8416 @since(7) @hosts(server) @permission(World) @category(entity) ServerProjectileSpec -> u64 @doc("Spawn a native simulated projectile, optionally owned by an actor or player in the same dimension");
+op ServerFallingBlockSpawn = 0x8417 @since(7) @hosts(server) @permission(World) @category(entity) (dimension: Dimension, x: f64, y: f64, z: f64, block: string) -> u64 @doc("Spawn a falling block using the named default block state; can place the block on landing");
+op ServerCrystalSpawn = 0x8418 @since(7) @hosts(server) @permission(World) @category(entity) (dimension: Dimension, x: f64, y: f64, z: f64, showBase: bool) -> u64;
+op ServerActorTypes = 0x8419 @since(7) @hosts(server) @category(entity) -> (types: list<string>) @doc("Enumerate registered spawnable mob identifiers including server content mods");

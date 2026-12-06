@@ -94,6 +94,43 @@ namespace perlin::abi::host {
         virtual Result<void> OpContentUnregister(Ctx&, const ContentUnregisterRequest&) { return std::unexpected(Status::Unavailable); }
         virtual Result<ContentListResponse> OpContentList(Ctx&) { return std::unexpected(Status::Unavailable); }
         virtual Result<void> OpModChannelSend(Ctx&, const ModChannelMessage&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<ServerTickMetrics> OpServerTickMetricsGet(Ctx&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<uint64_t> OpServerActorSpawn(Ctx&, const ServerSpawnSpec&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<ServerActorQueryResponse> OpServerActorQuery(Ctx&, const ServerActorQueryRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<ServerActorState> OpServerActorGet(Ctx&, const ServerActorGetRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpServerActorPoseSet(Ctx&, const ServerActorPose&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpServerActorAppearanceSet(Ctx&, const ServerActorAppearance&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpServerActorVitalsSet(Ctx&, const ServerActorVitalsSetRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<uint64_t> OpServerProjectileSpawn(Ctx&, const ServerProjectileSpec&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<uint64_t> OpServerFallingBlockSpawn(Ctx&, const ServerFallingBlockSpawnRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<uint64_t> OpServerCrystalSpawn(Ctx&, const ServerCrystalSpawnRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<ServerActorTypesResponse> OpServerActorTypes(Ctx&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<ServerRegionSnapshot> OpServerRegionRead(Ctx&, const ServerRegionSpec&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<uint32_t> OpServerBlocksApply(Ctx&, const ServerBlocksApplyRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<ServerActorTraits> OpServerActorTraitsGet(Ctx&, const ServerActorTraitsGetRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpServerActorTraitsSet(Ctx&, const ServerActorTraits&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<uint32_t> OpServerRecipeRegister(Ctx&, const ServerRecipeSpec&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<ServerRecipeListResponse> OpServerRecipeList(Ctx&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpServerRecipeRemove(Ctx&, const ServerRecipeRemoveRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<ServerContentOwnedResponse> OpServerContentOwned(Ctx&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<RemoteApiInfo> OpServerClientApiGet(Ctx&, const ServerClientApiGetRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpTimerSet(Ctx&, const TimerSpec&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<TimerListResponse> OpTimerList(Ctx&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpTimerAcknowledge(Ctx&, const TimerAcknowledgeRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpTimerCancel(Ctx&, const TimerCancelRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpDataJobSubmit(Ctx&, const DataJobSpec&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<DataJobListResponse> OpDataJobList(Ctx&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<DataJobResult> OpDataJobGet(Ctx&, const DataJobGetRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpDataJobCancel(Ctx&, const DataJobCancelRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpDataJobRelease(Ctx&, const DataJobReleaseRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<WorldVolumeSnapshot> OpServerRegionSnapshotFull(Ctx&, const ServerRegionSpec&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpServerActorNavigate(Ctx&, const ServerNavigationGoal&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<ServerNavigationGoal> OpServerActorNavigationGet(Ctx&, const ServerActorNavigationGetRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpServerActorHeldItemSet(Ctx&, const ServerActorHeldItemSetRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<ServerActorHeldItemGetResponse> OpServerActorHeldItemGet(Ctx&, const ServerActorHeldItemGetRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<ServerActorEffectsGetResponse> OpServerActorEffectsGet(Ctx&, const ServerActorEffectsGetRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpServerActorEffectSet(Ctx&, const ServerActorEffectSetRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpServerActorEffectsClear(Ctx&, const ServerActorEffectsClearRequest&) { return std::unexpected(Status::Unavailable); }
 
         void Bind(OpTable<Ctx>& table) {
             table.template Handle<Op::Log>([this](Ctx& c, const LogRequest& r) { return OpLog(c, r); });
@@ -184,6 +221,43 @@ namespace perlin::abi::host {
             table.template Handle<Op::ContentUnregister>([this](Ctx& c, const ContentUnregisterRequest& r) { return OpContentUnregister(c, r); });
             table.template Handle<Op::ContentList>([this](Ctx& c) { return OpContentList(c); });
             table.template Handle<Op::ModChannelSend>([this](Ctx& c, const ModChannelMessage& r) { return OpModChannelSend(c, r); });
+            table.template Handle<Op::ServerTickMetricsGet>([this](Ctx& c) { return OpServerTickMetricsGet(c); });
+            table.template Handle<Op::ServerActorSpawn>([this](Ctx& c, const ServerSpawnSpec& r) { return OpServerActorSpawn(c, r); });
+            table.template Handle<Op::ServerActorQuery>([this](Ctx& c, const ServerActorQueryRequest& r) { return OpServerActorQuery(c, r); });
+            table.template Handle<Op::ServerActorGet>([this](Ctx& c, const ServerActorGetRequest& r) { return OpServerActorGet(c, r); });
+            table.template Handle<Op::ServerActorPoseSet>([this](Ctx& c, const ServerActorPose& r) { return OpServerActorPoseSet(c, r); });
+            table.template Handle<Op::ServerActorAppearanceSet>([this](Ctx& c, const ServerActorAppearance& r) { return OpServerActorAppearanceSet(c, r); });
+            table.template Handle<Op::ServerActorVitalsSet>([this](Ctx& c, const ServerActorVitalsSetRequest& r) { return OpServerActorVitalsSet(c, r); });
+            table.template Handle<Op::ServerProjectileSpawn>([this](Ctx& c, const ServerProjectileSpec& r) { return OpServerProjectileSpawn(c, r); });
+            table.template Handle<Op::ServerFallingBlockSpawn>([this](Ctx& c, const ServerFallingBlockSpawnRequest& r) { return OpServerFallingBlockSpawn(c, r); });
+            table.template Handle<Op::ServerCrystalSpawn>([this](Ctx& c, const ServerCrystalSpawnRequest& r) { return OpServerCrystalSpawn(c, r); });
+            table.template Handle<Op::ServerActorTypes>([this](Ctx& c) { return OpServerActorTypes(c); });
+            table.template Handle<Op::ServerRegionRead>([this](Ctx& c, const ServerRegionSpec& r) { return OpServerRegionRead(c, r); });
+            table.template Handle<Op::ServerBlocksApply>([this](Ctx& c, const ServerBlocksApplyRequest& r) { return OpServerBlocksApply(c, r); });
+            table.template Handle<Op::ServerActorTraitsGet>([this](Ctx& c, const ServerActorTraitsGetRequest& r) { return OpServerActorTraitsGet(c, r); });
+            table.template Handle<Op::ServerActorTraitsSet>([this](Ctx& c, const ServerActorTraits& r) { return OpServerActorTraitsSet(c, r); });
+            table.template Handle<Op::ServerRecipeRegister>([this](Ctx& c, const ServerRecipeSpec& r) { return OpServerRecipeRegister(c, r); });
+            table.template Handle<Op::ServerRecipeList>([this](Ctx& c) { return OpServerRecipeList(c); });
+            table.template Handle<Op::ServerRecipeRemove>([this](Ctx& c, const ServerRecipeRemoveRequest& r) { return OpServerRecipeRemove(c, r); });
+            table.template Handle<Op::ServerContentOwned>([this](Ctx& c) { return OpServerContentOwned(c); });
+            table.template Handle<Op::ServerClientApiGet>([this](Ctx& c, const ServerClientApiGetRequest& r) { return OpServerClientApiGet(c, r); });
+            table.template Handle<Op::TimerSet>([this](Ctx& c, const TimerSpec& r) { return OpTimerSet(c, r); });
+            table.template Handle<Op::TimerList>([this](Ctx& c) { return OpTimerList(c); });
+            table.template Handle<Op::TimerAcknowledge>([this](Ctx& c, const TimerAcknowledgeRequest& r) { return OpTimerAcknowledge(c, r); });
+            table.template Handle<Op::TimerCancel>([this](Ctx& c, const TimerCancelRequest& r) { return OpTimerCancel(c, r); });
+            table.template Handle<Op::DataJobSubmit>([this](Ctx& c, const DataJobSpec& r) { return OpDataJobSubmit(c, r); });
+            table.template Handle<Op::DataJobList>([this](Ctx& c) { return OpDataJobList(c); });
+            table.template Handle<Op::DataJobGet>([this](Ctx& c, const DataJobGetRequest& r) { return OpDataJobGet(c, r); });
+            table.template Handle<Op::DataJobCancel>([this](Ctx& c, const DataJobCancelRequest& r) { return OpDataJobCancel(c, r); });
+            table.template Handle<Op::DataJobRelease>([this](Ctx& c, const DataJobReleaseRequest& r) { return OpDataJobRelease(c, r); });
+            table.template Handle<Op::ServerRegionSnapshotFull>([this](Ctx& c, const ServerRegionSpec& r) { return OpServerRegionSnapshotFull(c, r); });
+            table.template Handle<Op::ServerActorNavigate>([this](Ctx& c, const ServerNavigationGoal& r) { return OpServerActorNavigate(c, r); });
+            table.template Handle<Op::ServerActorNavigationGet>([this](Ctx& c, const ServerActorNavigationGetRequest& r) { return OpServerActorNavigationGet(c, r); });
+            table.template Handle<Op::ServerActorHeldItemSet>([this](Ctx& c, const ServerActorHeldItemSetRequest& r) { return OpServerActorHeldItemSet(c, r); });
+            table.template Handle<Op::ServerActorHeldItemGet>([this](Ctx& c, const ServerActorHeldItemGetRequest& r) { return OpServerActorHeldItemGet(c, r); });
+            table.template Handle<Op::ServerActorEffectsGet>([this](Ctx& c, const ServerActorEffectsGetRequest& r) { return OpServerActorEffectsGet(c, r); });
+            table.template Handle<Op::ServerActorEffectSet>([this](Ctx& c, const ServerActorEffectSetRequest& r) { return OpServerActorEffectSet(c, r); });
+            table.template Handle<Op::ServerActorEffectsClear>([this](Ctx& c, const ServerActorEffectsClearRequest& r) { return OpServerActorEffectsClear(c, r); });
         }
     };
 }

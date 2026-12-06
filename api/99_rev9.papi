@@ -1,0 +1,29 @@
+# Revision 9: owned background work, timers, exact world snapshots and native actor navigation.
+struct TimerSpec @since(9) { id: u32; delayMs: u32; periodMs: u32 = 0; }
+struct TimerInfo @since(9) { id: u32; remainingMs: u64; periodMs: u32; due: u32; }
+op TimerSet = 0x8600 @since(9) @hosts(client, server) @category(mods) TimerSpec @doc("Create or replace own monotonic timer. Delay at most 7 days, repeating period 10 ms to 7 days or 0 for one shot. No guest callback from a worker");
+op TimerList = 0x8601 @since(9) @hosts(client, server) @category(mods) -> (timers: list<TimerInfo>) @doc("Read timer state and due occurrences without consuming them. Poll on Tick or Frame");
+op TimerAcknowledge = 0x8602 @since(9) @hosts(client, server) @category(mods) (id: u32, count: u32) @doc("Consume due occurrences; one-shot is removed. Repeat timers keep their original phase");
+op TimerCancel = 0x8603 @since(9) @hosts(client, server) @category(mods) (id: u32);
+enum DataJobKind: u8 @since(9) { Deflate = 0; Inflate = 1; Crc32 = 2; }
+enum DataJobState: u8 @since(9) { Queued = 0; Running = 1; Complete = 2; Cancelled = 3; Failed = 4; }
+struct DataJobSpec @since(9) { id: u32; kind: DataJobKind; input: bytes; outputLimit: u32 = 8388608; }
+struct DataJobInfo @since(9) { id: u32; kind: DataJobKind; state: DataJobState; outputBytes: u32; crc32: u32; }
+struct DataJobResult @since(9) { info: DataJobInfo; output: bytes; }
+op DataJobSubmit = 0x8610 @since(9) @hosts(client, server) @category(mods) DataJobSpec @doc("Run bounded zlib compression/decompression or CRC32 on a host worker. 4 MiB input, 8 MiB output, four retained jobs per plugin. Caller supplies a nonzero ID");
+op DataJobList = 0x8611 @since(9) @hosts(client, server) @category(mods) -> (jobs: list<DataJobInfo>);
+op DataJobGet = 0x8612 @since(9) @hosts(client, server) @category(mods) (id: u32) -> DataJobResult @doc("Read own status or completed result without consuming it");
+op DataJobCancel = 0x8613 @since(9) @hosts(client, server) @category(mods) (id: u32) @doc("Cancel queued work immediately or discard the result of an executing bounded codec operation");
+op DataJobRelease = 0x8614 @since(9) @hosts(client, server) @category(mods) (id: u32) @doc("Discard own job and result; running work cannot publish into a reused ID");
+struct WorldVolumeSnapshot @since(9) { region: ServerRegionSpec; palette: list<BlockInfo>; primary: list<u16>; secondary: list<u16>; biomes: bytes; }
+op ClientRegionSnapshot = 0x8620 @since(9) @hosts(client) @category(world) ServerRegionSpec -> WorldVolumeSnapshot @doc("Consistent snapshot of loaded local cells in current dimension, exact primary and secondary states and biome IDs, YZX order. Unknown cells use 65535 indices. At most 4096 cells");
+op ServerRegionSnapshotFull = 0x8621 @since(9) @hosts(server) @category(world) ServerRegionSpec -> WorldVolumeSnapshot @doc("Exact primary and secondary states plus per-cell biome IDs in loaded server region. At most 4096 cells, no generation");
+struct ServerNavigationGoal @since(9) { entity: u64; x: f64; y: f64; z: f64; ticks: u32; speed: f32 = 1; }
+op ServerActorNavigate = 0x8630 @since(9) @hosts(server) @permission(World) @category(entity) ServerNavigationGoal @doc("Temporarily override native mob AI destination using normal pathfinding, collision and environmental physics. 1..1200 ticks, speed multiplier 0.1..3; zero ticks cancels");
+op ServerActorNavigationGet = 0x8631 @since(9) @hosts(server) @category(entity) (entity: u64) -> ServerNavigationGoal;
+op ServerActorHeldItemSet = 0x8632 @since(9) @hosts(server) @permission(World) @category(entity) (entity: u64, item: string) @doc("Set native mob main-hand item and synchronize viewers. Empty clears. Does not change its built-in attack behavior");
+op ServerActorHeldItemGet = 0x8633 @since(9) @hosts(server) @category(entity) (entity: u64) -> (item: string);
+struct ServerMobStatus @since(9) { effect: EffectId; amplifier: i32; ticks: i32; }
+op ServerActorEffectsGet = 0x8634 @since(9) @hosts(server) @category(entity) (entity: u64) -> (effects: list<ServerMobStatus>);
+op ServerActorEffectSet = 0x8635 @since(9) @hosts(server) @permission(World) @category(entity) (entity: u64, effect: EffectId, amplifier: i32, ticks: i32) @doc("Set native simulated regeneration, poison or wither on a living mob; zero ticks removes. Does not introduce unsupported effect mechanics");
+op ServerActorEffectsClear = 0x8636 @since(9) @hosts(server) @permission(World) @category(entity) (entity: u64);

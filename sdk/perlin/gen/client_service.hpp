@@ -247,6 +247,35 @@ namespace perlin::abi::host {
         virtual Result<void> OpLocalActorVariableRemove(Ctx&, const LocalActorVariableRemoveRequest&) { return std::unexpected(Status::Unavailable); }
         virtual Result<PostEffectData> OpPostEffectGet(Ctx&) { return std::unexpected(Status::Unavailable); }
         virtual Result<bool> OpPostEffectAvailable(Ctx&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<ClientPerformanceInfo> OpClientPerformanceGet(Ctx&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<MomentsInfo> OpMomentsStatus(Ctx&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpMomentsSave(Ctx&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpClientFullbrightSet(Ctx&, const ClientFullbrightSetRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<ClientLightingStatus> OpClientLightingGet(Ctx&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpClientBlockLightingReplace(Ctx&, const ClientBlockLightingReplaceRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<ClientLightSample> OpClientLightSampleAt(Ctx&, const ClientLightSampleAtRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpClientPointLightsReplace(Ctx&, const ClientPointLightsReplaceRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<ClientPointLightsGetResponse> OpClientPointLightsGet(Ctx&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpGpuBufferWriteBatch(Ctx&, const GpuBufferWriteBatchRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<GpuResourceUsage> OpGpuResourcesGet(Ctx&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<GpuLayersGetResponse> OpGpuLayersGet(Ctx&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpGpuProfileEnable(Ctx&, const GpuProfileEnableRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<GpuProfileData> OpGpuProfileGet(Ctx&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpReplayJobCancel(Ctx&, const ReplayJobCancelRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<ReplayJobsGetResponse> OpReplayJobsGet(Ctx&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<CustomScreenState> OpCustomScreenGet(Ctx&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpCustomScreenButtonsReplace(Ctx&, const CustomScreenButtonsReplaceRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<RemoteApiInfo> OpRemoteApiGet(Ctx&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpTimerSet(Ctx&, const TimerSpec&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<TimerListResponse> OpTimerList(Ctx&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpTimerAcknowledge(Ctx&, const TimerAcknowledgeRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpTimerCancel(Ctx&, const TimerCancelRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpDataJobSubmit(Ctx&, const DataJobSpec&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<DataJobListResponse> OpDataJobList(Ctx&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<DataJobResult> OpDataJobGet(Ctx&, const DataJobGetRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpDataJobCancel(Ctx&, const DataJobCancelRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpDataJobRelease(Ctx&, const DataJobReleaseRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<WorldVolumeSnapshot> OpClientRegionSnapshot(Ctx&, const ServerRegionSpec&) { return std::unexpected(Status::Unavailable); }
 
         void Bind(OpTable<Ctx>& table) {
             table.template Handle<Op::Log>([this](Ctx& c, const LogRequest& r) { return OpLog(c, r); });
@@ -490,6 +519,35 @@ namespace perlin::abi::host {
             table.template Handle<Op::LocalActorVariableRemove>([this](Ctx& c, const LocalActorVariableRemoveRequest& r) { return OpLocalActorVariableRemove(c, r); });
             table.template Handle<Op::PostEffectGet>([this](Ctx& c) { return OpPostEffectGet(c); });
             table.template Handle<Op::PostEffectAvailable>([this](Ctx& c) { return OpPostEffectAvailable(c); });
+            table.template Handle<Op::ClientPerformanceGet>([this](Ctx& c) { return OpClientPerformanceGet(c); });
+            table.template Handle<Op::MomentsStatus>([this](Ctx& c) { return OpMomentsStatus(c); });
+            table.template Handle<Op::MomentsSave>([this](Ctx& c) { return OpMomentsSave(c); });
+            table.template Handle<Op::ClientFullbrightSet>([this](Ctx& c, const ClientFullbrightSetRequest& r) { return OpClientFullbrightSet(c, r); });
+            table.template Handle<Op::ClientLightingGet>([this](Ctx& c) { return OpClientLightingGet(c); });
+            table.template Handle<Op::ClientBlockLightingReplace>([this](Ctx& c, const ClientBlockLightingReplaceRequest& r) { return OpClientBlockLightingReplace(c, r); });
+            table.template Handle<Op::ClientLightSampleAt>([this](Ctx& c, const ClientLightSampleAtRequest& r) { return OpClientLightSampleAt(c, r); });
+            table.template Handle<Op::ClientPointLightsReplace>([this](Ctx& c, const ClientPointLightsReplaceRequest& r) { return OpClientPointLightsReplace(c, r); });
+            table.template Handle<Op::ClientPointLightsGet>([this](Ctx& c) { return OpClientPointLightsGet(c); });
+            table.template Handle<Op::GpuBufferWriteBatch>([this](Ctx& c, const GpuBufferWriteBatchRequest& r) { return OpGpuBufferWriteBatch(c, r); });
+            table.template Handle<Op::GpuResourcesGet>([this](Ctx& c) { return OpGpuResourcesGet(c); });
+            table.template Handle<Op::GpuLayersGet>([this](Ctx& c) { return OpGpuLayersGet(c); });
+            table.template Handle<Op::GpuProfileEnable>([this](Ctx& c, const GpuProfileEnableRequest& r) { return OpGpuProfileEnable(c, r); });
+            table.template Handle<Op::GpuProfileGet>([this](Ctx& c) { return OpGpuProfileGet(c); });
+            table.template Handle<Op::ReplayJobCancel>([this](Ctx& c, const ReplayJobCancelRequest& r) { return OpReplayJobCancel(c, r); });
+            table.template Handle<Op::ReplayJobsGet>([this](Ctx& c) { return OpReplayJobsGet(c); });
+            table.template Handle<Op::CustomScreenGet>([this](Ctx& c) { return OpCustomScreenGet(c); });
+            table.template Handle<Op::CustomScreenButtonsReplace>([this](Ctx& c, const CustomScreenButtonsReplaceRequest& r) { return OpCustomScreenButtonsReplace(c, r); });
+            table.template Handle<Op::RemoteApiGet>([this](Ctx& c) { return OpRemoteApiGet(c); });
+            table.template Handle<Op::TimerSet>([this](Ctx& c, const TimerSpec& r) { return OpTimerSet(c, r); });
+            table.template Handle<Op::TimerList>([this](Ctx& c) { return OpTimerList(c); });
+            table.template Handle<Op::TimerAcknowledge>([this](Ctx& c, const TimerAcknowledgeRequest& r) { return OpTimerAcknowledge(c, r); });
+            table.template Handle<Op::TimerCancel>([this](Ctx& c, const TimerCancelRequest& r) { return OpTimerCancel(c, r); });
+            table.template Handle<Op::DataJobSubmit>([this](Ctx& c, const DataJobSpec& r) { return OpDataJobSubmit(c, r); });
+            table.template Handle<Op::DataJobList>([this](Ctx& c) { return OpDataJobList(c); });
+            table.template Handle<Op::DataJobGet>([this](Ctx& c, const DataJobGetRequest& r) { return OpDataJobGet(c, r); });
+            table.template Handle<Op::DataJobCancel>([this](Ctx& c, const DataJobCancelRequest& r) { return OpDataJobCancel(c, r); });
+            table.template Handle<Op::DataJobRelease>([this](Ctx& c, const DataJobReleaseRequest& r) { return OpDataJobRelease(c, r); });
+            table.template Handle<Op::ClientRegionSnapshot>([this](Ctx& c, const ServerRegionSpec& r) { return OpClientRegionSnapshot(c, r); });
         }
     };
 }

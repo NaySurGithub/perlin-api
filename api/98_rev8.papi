@@ -1,0 +1,36 @@
+# Revision 8: bounded GPU batches, resource profiling, owned jobs, native world tooling.
+struct GpuResourceUsage @since(8) {
+    generation: u32; packs: u32; buffers: u32; textures: u32; samplers: u32; pipelines: u32; layers: u32;
+    estimatedResourceBytes: u64; retainedStreamBytes: u64; pendingOps: u32; pendingUploadBytes: u64;
+}
+struct GpuLayerInfo @since(8) { name: string; stage: GpuStage; z: i32; once: bool; commands: u32; bytes: u64; }
+struct GpuProfileData @since(8) {
+    enabled: bool; timestampSupported: bool; recordedLayers: u64; drawCommands: u64; instances: u64;
+    indirectDraws: u64; dispatches: u64; cpuRecordNanos: u64; gpuSamples: u64; gpuNanos: u64;
+}
+op GpuBufferWriteBatch = 0x8500 @since(8) @hosts(client) @permission(Gpu) @category(gpu) (writes: list<GpuBufferWriteRequest>) @doc("Validate every range and handle before queuing any writes in order. At most 256 writes and 8 MiB per call");
+op GpuResourcesGet = 0x8501 @since(8) @hosts(client) @permission(Gpu) @category(gpu) -> GpuResourceUsage;
+op GpuLayersGet = 0x8502 @since(8) @hosts(client) @permission(Gpu) @category(gpu) -> (layers: list<GpuLayerInfo>);
+op GpuProfileEnable = 0x8503 @since(8) @hosts(client) @permission(Gpu) @category(gpu) (enabled: bool) @doc("Enable or disable own layer CPU recording and supported GPU timestamp profiling. Resets counters; opt-in");
+op GpuProfileGet = 0x8504 @since(8) @hosts(client) @permission(Gpu) @category(gpu) -> GpuProfileData;
+op ReplayJobCancel = 0x8510 @since(8) @hosts(client) @permission(Control, Files) @category(replay) (ticket: u64) @doc("Cancel an owned queued replay action before execution. Use ExportCancel for running exports");
+op ReplayJobsGet = 0x8511 @since(8) @hosts(client) @permission(Control, Files) @category(replay) -> (jobs: list<ReplayCommandInfo>) @doc("Recent owned queued and completed replay commands");
+struct CustomScreenState @since(8) { open: bool; owned: bool; title: string; guiWidth: i32; guiHeight: i32; }
+op CustomScreenGet = 0x8520 @since(8) @hosts(client) @category(ui) -> CustomScreenState;
+op CustomScreenButtonsReplace = 0x8521 @since(8) @hosts(client) @permission(Control) @category(ui) (buttons: list<ScreenButtonDef>) @doc("Atomically replace own Custom-screen native buttons; existing ScreenButton events. Empty clears; other screens unaffected");
+struct ServerRegionSpec @since(8) { dimension: Dimension = Overworld; x: i32; y: i32; z: i32; width: u32 = 16; height: u32 = 16; depth: u32 = 16; }
+struct ServerRegionSnapshot @since(8) { region: ServerRegionSpec; palette: list<BlockInfo>; indices: list<u16>; }
+struct ServerCellEdit @since(8) { x: i32; y: i32; z: i32; name: string; states: list<pair<string,string>>; compare: bool = false; expectedHash: u32; }
+op ServerRegionRead = 0x8530 @since(8) @hosts(server) @category(world) ServerRegionSpec -> ServerRegionSnapshot @doc("Read a bounded palette-compressed region of loaded cells in YZX order; no chunk generation. At most 4096 cells");
+op ServerBlocksApply = 0x8531 @since(8) @hosts(server) @permission(World) @category(world) (dimension: Dimension, edits: list<ServerCellEdit>) -> u32 @doc("Prevalidate all edits, exact states, loaded chunks, unique coordinates and optional expected hashes before applying normal block updates. Up to 1024 edits; not a rollback transaction for neighbor side effects");
+struct ServerActorTraits @since(8) { entity: u64; aiEnabled: bool = true; attackDamage: f32 = -1; growthPaused: bool = false; }
+op ServerActorTraitsGet = 0x8540 @since(8) @hosts(server) @category(entity) (entity: u64) -> ServerActorTraits;
+op ServerActorTraitsSet = 0x8541 @since(8) @hosts(server) @permission(World) @category(entity) ServerActorTraits @doc("Control native non-boss mob AI, attack damage and growth pause. Physics and environmental damage remain active; changes are live actor state");
+struct ServerRecipeSpec @since(8) { id: string; width: u32; height: u32; ingredients: list<string>; output: string; count: u32 = 1; }
+op ServerRecipeRegister = 0x8550 @since(8) @hosts(server) @permission(World) @category(content) ServerRecipeSpec -> u32 @doc("Register a namespaced shaped (1..3 by 1..3) or shapeless (width and height zero) crafting recipe of existing items. Only before players join");
+op ServerRecipeList = 0x8551 @since(8) @hosts(server) @category(content) -> (recipes: list<ServerRecipeSpec>) @doc("List the caller's plugin recipes");
+op ServerRecipeRemove = 0x8552 @since(8) @hosts(server) @permission(World) @category(content) (id: string) @doc("Remove an owned recipe when no players are online; remaining network IDs stay stable");
+op ServerContentOwned = 0x8553 @since(8) @hosts(server) @category(content) -> (entries: list<ContentEntry>);
+struct RemoteApiInfo @since(8) { negotiated: bool; revision: u32; features: list<string>; }
+op RemoteApiGet = 0x8560 @since(8) @hosts(client) @category(mods) -> RemoteApiInfo @doc("Advertised Perlite server capabilities for this connection. Not an authorization grant");
+op ServerClientApiGet = 0x8561 @since(8) @hosts(server) @category(mods) (player: u64) -> RemoteApiInfo @doc("Client-advertised capabilities; do not trust for authorization");

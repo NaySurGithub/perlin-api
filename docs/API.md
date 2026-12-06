@@ -1,4 +1,4 @@
-# Perlin mod API reference (schema v5)
+# Perlin mod API reference (schema v9)
 
 Generated from `api/*.papi` by `codegen/generate.py`. Edit the schema, not this file.
 
@@ -332,6 +332,63 @@ Generated from `api/*.papi` by `codegen/generate.py`. Edit the schema, not this 
 | 0x8252 | LocalActorVariableRemove | `perlin_local_actor_variable_remove` | [LocalActorVariableRemoveRequest](#localactorvariableremoverequest) | - | client | Control | `@since(4)` `@category(actors)` |
 | 0x8260 | PostEffectGet | `perlin_post_effect_get` | - | [PostEffectData](#posteffectdata) | client | - | Read the calling plugin's active world post effect or disabled defaults `@since(4)` `@category(render)` |
 | 0x8261 | PostEffectAvailable | `perlin_post_effect_available` | - | `bool` | client | - | True if the active renderer and shader chain support the built-in effect `@since(4)` `@category(render)` |
+| 0x8300 | ClientPerformanceGet | `perlin_client_performance_get` | - | [ClientPerformanceInfo](#clientperformanceinfo) | client | - | Read effective FPS cap and renderer plus configured graphics and pacing policy. Frame time is estimated from sampled FPS, not an individual GPU timestamp `@since(6)` `@category(core)` |
+| 0x8301 | MomentsStatus | `perlin_moments_status` | - | [MomentsInfo](#momentsinfo) | client | - | Inspect opt-in status and bounded replay history without exposing raw packets `@since(6)` `@category(replay)` |
+| 0x8302 | MomentsSave | `perlin_moments_save` | - | - | client | Control, Files | Queue a moment save on the main thread. Requires user opt-in and a live buffer; does not enable capture or change settings. Success means queued, not written `@since(6)` `@category(replay)` |
+| 0x8303 | ServerTickMetricsGet | `perlin_server_tick_metrics_get` | - | [ServerTickMetrics](#servertickmetrics) | server | - | Read recent server tick processing durations and target rate. Zero samples means no timing data yet `@since(6)` `@category(server)` |
+| 0x8400 | ClientFullbrightSet | `perlin_client_fullbright_set` | [ClientFullbrightSetRequest](#clientfullbrightsetrequest) | - | client | Control | Force both light channels to 15 in terrain and actors and use a white lightmap; client visual only, not server lighting. Shadows and arbitrary shader-authored lighting remain independent. Released on plugin unload `@since(7)` `@category(render)` |
+| 0x8401 | ClientLightingGet | `perlin_client_lighting_get` | - | [ClientLightingStatus](#clientlightingstatus) | client | - | `@since(7)` `@category(render)` |
+| 0x8402 | ClientBlockLightingReplace | `perlin_client_block_lighting_replace` | [ClientBlockLightingReplaceRequest](#clientblocklightingreplacerequest) | - | client | Control | Replace your exact-name block light rules atomically, including real client light propagation. Empty restores defaults. At most 256 per plugin; conflicts resolved by lexically first plugin name per field `@since(7)` `@category(render)` |
+| 0x8403 | ClientLightSampleAt | `perlin_client_light_sample_at` | [ClientLightSampleAtRequest](#clientlightsampleatrequest) | [ClientLightSample](#clientlightsample) | client | - | Read propagated static light in a loaded cell; excludes moving point lights; may return Unavailable during contention `@since(7)` `@category(world)` |
+| 0x8404 | ClientPointLightsReplace | `perlin_client_point_lights_replace` | [ClientPointLightsReplaceRequest](#clientpointlightsreplacerequest) | - | client | Control | Replace own position-specific moving lights in the current world and dimension. Up to 32 per plugin, nearest lights share the renderer budget. Local visual only; cleared on unload or world change `@since(7)` `@category(render)` |
+| 0x8405 | ClientPointLightsGet | `perlin_client_point_lights_get` | - | [ClientPointLightsGetResponse](#clientpointlightsgetresponse) | client | - | `@since(7)` `@category(render)` |
+| 0x8410 | ServerActorSpawn | `perlin_server_actor_spawn` | [ServerSpawnSpec](#serverspawnspec) | `u64` | server | World | Spawn a registered mob in a loaded chunk with initial pose and metadata before broadcasting; returns authoritative runtime ID. Spawn hooks can cancel `@since(7)` `@category(entity)` |
+| 0x8411 | ServerActorQuery | `perlin_server_actor_query` | [ServerActorQueryRequest](#serveractorqueryrequest) | [ServerActorQueryResponse](#serveractorqueryresponse) | server | - | Dimension-filtered living actors, including special actor kinds. Radius 0 means unbounded; limit 1..1024 `@since(7)` `@category(entity)` |
+| 0x8412 | ServerActorGet | `perlin_server_actor_get` | [ServerActorGetRequest](#serveractorgetrequest) | [ServerActorState](#serveractorstate) | server | - | `@since(7)` `@category(entity)` |
+| 0x8413 | ServerActorPoseSet | `perlin_server_actor_pose_set` | [ServerActorPose](#serveractorpose) | - | server | World | Teleport and rotate an actor in its current dimension, clear old navigation, and synchronize motion. Target chunk must be loaded `@since(7)` `@category(entity)` |
+| 0x8414 | ServerActorAppearanceSet | `perlin_server_actor_appearance_set` | [ServerActorAppearance](#serveractorappearance) | - | server | World | Set a living mob's custom name, age and persistence, with metadata broadcast; empty name clears it `@since(7)` `@category(entity)` |
+| 0x8415 | ServerActorVitalsSet | `perlin_server_actor_vitals_set` | [ServerActorVitalsSetRequest](#serveractorvitalssetrequest) | - | server | World | Set authoritative health and maximum health for a living mob; health 0 kills normally. Max health in 1..2048 `@since(7)` `@category(entity)` |
+| 0x8416 | ServerProjectileSpawn | `perlin_server_projectile_spawn` | [ServerProjectileSpec](#serverprojectilespec) | `u64` | server | World | Spawn a native simulated projectile, optionally owned by an actor or player in the same dimension `@since(7)` `@category(entity)` |
+| 0x8417 | ServerFallingBlockSpawn | `perlin_server_falling_block_spawn` | [ServerFallingBlockSpawnRequest](#serverfallingblockspawnrequest) | `u64` | server | World | Spawn a falling block using the named default block state; can place the block on landing `@since(7)` `@category(entity)` |
+| 0x8418 | ServerCrystalSpawn | `perlin_server_crystal_spawn` | [ServerCrystalSpawnRequest](#servercrystalspawnrequest) | `u64` | server | World | `@since(7)` `@category(entity)` |
+| 0x8419 | ServerActorTypes | `perlin_server_actor_types` | - | [ServerActorTypesResponse](#serveractortypesresponse) | server | - | Enumerate registered spawnable mob identifiers including server content mods `@since(7)` `@category(entity)` |
+| 0x8500 | GpuBufferWriteBatch | `perlin_gpu_buffer_write_batch` | [GpuBufferWriteBatchRequest](#gpubufferwritebatchrequest) | - | client | Gpu | Validate every range and handle before queuing any writes in order. At most 256 writes and 8 MiB per call `@since(8)` `@category(gpu)` |
+| 0x8501 | GpuResourcesGet | `perlin_gpu_resources_get` | - | [GpuResourceUsage](#gpuresourceusage) | client | Gpu | `@since(8)` `@category(gpu)` |
+| 0x8502 | GpuLayersGet | `perlin_gpu_layers_get` | - | [GpuLayersGetResponse](#gpulayersgetresponse) | client | Gpu | `@since(8)` `@category(gpu)` |
+| 0x8503 | GpuProfileEnable | `perlin_gpu_profile_enable` | [GpuProfileEnableRequest](#gpuprofileenablerequest) | - | client | Gpu | Enable or disable own layer CPU recording and supported GPU timestamp profiling. Resets counters; opt-in `@since(8)` `@category(gpu)` |
+| 0x8504 | GpuProfileGet | `perlin_gpu_profile_get` | - | [GpuProfileData](#gpuprofiledata) | client | Gpu | `@since(8)` `@category(gpu)` |
+| 0x8510 | ReplayJobCancel | `perlin_replay_job_cancel` | [ReplayJobCancelRequest](#replayjobcancelrequest) | - | client | Control, Files | Cancel an owned queued replay action before execution. Use ExportCancel for running exports `@since(8)` `@category(replay)` |
+| 0x8511 | ReplayJobsGet | `perlin_replay_jobs_get` | - | [ReplayJobsGetResponse](#replayjobsgetresponse) | client | Control, Files | Recent owned queued and completed replay commands `@since(8)` `@category(replay)` |
+| 0x8520 | CustomScreenGet | `perlin_custom_screen_get` | - | [CustomScreenState](#customscreenstate) | client | - | `@since(8)` `@category(ui)` |
+| 0x8521 | CustomScreenButtonsReplace | `perlin_custom_screen_buttons_replace` | [CustomScreenButtonsReplaceRequest](#customscreenbuttonsreplacerequest) | - | client | Control | Atomically replace own Custom-screen native buttons; existing ScreenButton events. Empty clears; other screens unaffected `@since(8)` `@category(ui)` |
+| 0x8530 | ServerRegionRead | `perlin_server_region_read` | [ServerRegionSpec](#serverregionspec) | [ServerRegionSnapshot](#serverregionsnapshot) | server | - | Read a bounded palette-compressed region of loaded cells in YZX order; no chunk generation. At most 4096 cells `@since(8)` `@category(world)` |
+| 0x8531 | ServerBlocksApply | `perlin_server_blocks_apply` | [ServerBlocksApplyRequest](#serverblocksapplyrequest) | `u32` | server | World | Prevalidate all edits, exact states, loaded chunks, unique coordinates and optional expected hashes before applying normal block updates. Up to 1024 edits; not a rollback transaction for neighbor side effects `@since(8)` `@category(world)` |
+| 0x8540 | ServerActorTraitsGet | `perlin_server_actor_traits_get` | [ServerActorTraitsGetRequest](#serveractortraitsgetrequest) | [ServerActorTraits](#serveractortraits) | server | - | `@since(8)` `@category(entity)` |
+| 0x8541 | ServerActorTraitsSet | `perlin_server_actor_traits_set` | [ServerActorTraits](#serveractortraits) | - | server | World | Control native non-boss mob AI, attack damage and growth pause. Physics and environmental damage remain active; changes are live actor state `@since(8)` `@category(entity)` |
+| 0x8550 | ServerRecipeRegister | `perlin_server_recipe_register` | [ServerRecipeSpec](#serverrecipespec) | `u32` | server | World | Register a namespaced shaped (1..3 by 1..3) or shapeless (width and height zero) crafting recipe of existing items. Only before players join `@since(8)` `@category(content)` |
+| 0x8551 | ServerRecipeList | `perlin_server_recipe_list` | - | [ServerRecipeListResponse](#serverrecipelistresponse) | server | - | List the caller's plugin recipes `@since(8)` `@category(content)` |
+| 0x8552 | ServerRecipeRemove | `perlin_server_recipe_remove` | [ServerRecipeRemoveRequest](#serverreciperemoverequest) | - | server | World | Remove an owned recipe when no players are online; remaining network IDs stay stable `@since(8)` `@category(content)` |
+| 0x8553 | ServerContentOwned | `perlin_server_content_owned` | - | [ServerContentOwnedResponse](#servercontentownedresponse) | server | - | `@since(8)` `@category(content)` |
+| 0x8560 | RemoteApiGet | `perlin_remote_api_get` | - | [RemoteApiInfo](#remoteapiinfo) | client | - | Advertised Perlite server capabilities for this connection. Not an authorization grant `@since(8)` `@category(mods)` |
+| 0x8561 | ServerClientApiGet | `perlin_server_client_api_get` | [ServerClientApiGetRequest](#serverclientapigetrequest) | [RemoteApiInfo](#remoteapiinfo) | server | - | Client-advertised capabilities; do not trust for authorization `@since(8)` `@category(mods)` |
+| 0x8600 | TimerSet | `perlin_timer_set` | [TimerSpec](#timerspec) | - | client, server | - | Create or replace own monotonic timer. Delay at most 7 days, repeating period 10 ms to 7 days or 0 for one shot. No guest callback from a worker `@since(9)` `@category(mods)` |
+| 0x8601 | TimerList | `perlin_timer_list` | - | [TimerListResponse](#timerlistresponse) | client, server | - | Read timer state and due occurrences without consuming them. Poll on Tick or Frame `@since(9)` `@category(mods)` |
+| 0x8602 | TimerAcknowledge | `perlin_timer_acknowledge` | [TimerAcknowledgeRequest](#timeracknowledgerequest) | - | client, server | - | Consume due occurrences; one-shot is removed. Repeat timers keep their original phase `@since(9)` `@category(mods)` |
+| 0x8603 | TimerCancel | `perlin_timer_cancel` | [TimerCancelRequest](#timercancelrequest) | - | client, server | - | `@since(9)` `@category(mods)` |
+| 0x8610 | DataJobSubmit | `perlin_data_job_submit` | [DataJobSpec](#datajobspec) | - | client, server | - | Run bounded zlib compression/decompression or CRC32 on a host worker. 4 MiB input, 8 MiB output, four retained jobs per plugin. Caller supplies a nonzero ID `@since(9)` `@category(mods)` |
+| 0x8611 | DataJobList | `perlin_data_job_list` | - | [DataJobListResponse](#datajoblistresponse) | client, server | - | `@since(9)` `@category(mods)` |
+| 0x8612 | DataJobGet | `perlin_data_job_get` | [DataJobGetRequest](#datajobgetrequest) | [DataJobResult](#datajobresult) | client, server | - | Read own status or completed result without consuming it `@since(9)` `@category(mods)` |
+| 0x8613 | DataJobCancel | `perlin_data_job_cancel` | [DataJobCancelRequest](#datajobcancelrequest) | - | client, server | - | Cancel queued work immediately or discard the result of an executing bounded codec operation `@since(9)` `@category(mods)` |
+| 0x8614 | DataJobRelease | `perlin_data_job_release` | [DataJobReleaseRequest](#datajobreleaserequest) | - | client, server | - | Discard own job and result; running work cannot publish into a reused ID `@since(9)` `@category(mods)` |
+| 0x8620 | ClientRegionSnapshot | `perlin_client_region_snapshot` | [ServerRegionSpec](#serverregionspec) | [WorldVolumeSnapshot](#worldvolumesnapshot) | client | - | Consistent snapshot of loaded local cells in current dimension, exact primary and secondary states and biome IDs, YZX order. Unknown cells use 65535 indices. At most 4096 cells `@since(9)` `@category(world)` |
+| 0x8621 | ServerRegionSnapshotFull | `perlin_server_region_snapshot_full` | [ServerRegionSpec](#serverregionspec) | [WorldVolumeSnapshot](#worldvolumesnapshot) | server | - | Exact primary and secondary states plus per-cell biome IDs in loaded server region. At most 4096 cells, no generation `@since(9)` `@category(world)` |
+| 0x8630 | ServerActorNavigate | `perlin_server_actor_navigate` | [ServerNavigationGoal](#servernavigationgoal) | - | server | World | Temporarily override native mob AI destination using normal pathfinding, collision and environmental physics. 1..1200 ticks, speed multiplier 0.1..3; zero ticks cancels `@since(9)` `@category(entity)` |
+| 0x8631 | ServerActorNavigationGet | `perlin_server_actor_navigation_get` | [ServerActorNavigationGetRequest](#serveractornavigationgetrequest) | [ServerNavigationGoal](#servernavigationgoal) | server | - | `@since(9)` `@category(entity)` |
+| 0x8632 | ServerActorHeldItemSet | `perlin_server_actor_held_item_set` | [ServerActorHeldItemSetRequest](#serveractorhelditemsetrequest) | - | server | World | Set native mob main-hand item and synchronize viewers. Empty clears. Does not change its built-in attack behavior `@since(9)` `@category(entity)` |
+| 0x8633 | ServerActorHeldItemGet | `perlin_server_actor_held_item_get` | [ServerActorHeldItemGetRequest](#serveractorhelditemgetrequest) | [ServerActorHeldItemGetResponse](#serveractorhelditemgetresponse) | server | - | `@since(9)` `@category(entity)` |
+| 0x8634 | ServerActorEffectsGet | `perlin_server_actor_effects_get` | [ServerActorEffectsGetRequest](#serveractoreffectsgetrequest) | [ServerActorEffectsGetResponse](#serveractoreffectsgetresponse) | server | - | `@since(9)` `@category(entity)` |
+| 0x8635 | ServerActorEffectSet | `perlin_server_actor_effect_set` | [ServerActorEffectSetRequest](#serveractoreffectsetrequest) | - | server | World | Set native simulated regeneration, poison or wither on a living mob; zero ticks removes. Does not introduce unsupported effect mechanics `@since(9)` `@category(entity)` |
+| 0x8636 | ServerActorEffectsClear | `perlin_server_actor_effects_clear` | [ServerActorEffectsClearRequest](#serveractoreffectsclearrequest) | - | server | World | `@since(9)` `@category(entity)` |
 
 ## Events
 
@@ -761,6 +818,24 @@ Which set of built-in animations the client plays (enum over `i32`)
 (enum over `u8`)
 
 `Title`=0, `Disconnect`=1, `Loading`=2, `Replay`=3, `Credits`=4, `Death`=5, `Form`=6, `Inventory`=7, `Pause`=8, `Bed`=9, `Chat`=10, `Asset`=11
+
+### ServerProjectileKind
+
+(enum over `u8`)
+
+`Arrow`=0, `Snowball`=1, `Egg`=2, `EnderPearl`=3, `ExperienceBottle`=4, `DragonFireball`=5, `Trident`=7, `WindCharge`=8, `Firework`=11
+
+### DataJobKind
+
+(enum over `u8`)
+
+`Deflate`=0, `Inflate`=1, `Crc32`=2
+
+### DataJobState
+
+(enum over `u8`)
+
+`Queued`=0, `Running`=1, `Complete`=2, `Cancelled`=3, `Failed`=4
 
 ## Aliases
 
@@ -4577,4 +4652,587 @@ A render-only entity in the current client session, not a server entity. Update 
 |---|---|---|---|
 | id | `u64` |  |  |
 | name | `string` |  |  |
+
+### ClientPerformanceInfo
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| renderer | `string` |  |  |
+| fps | `i32` |  |  |
+| frameMsEstimate | `f32` |  |  |
+| fpsCap | `i32` |  |  |
+| renderDistance | `i32` |  |  |
+| antiAliasing | `string` |  |  |
+| dynamicLights | `string` |  |  |
+| lowLatency | `bool` |  |  |
+| batterySaver | `bool` |  |  |
+| adaptivePerformance | `bool` |  |  |
+
+### MomentsInfo
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| optedIn | `bool` |  |  |
+| capturing | `bool` |  |  |
+| durationMs | `u32` |  |  |
+| bytes | `u64` |  |  |
+
+### ServerTickMetrics
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| targetTicksPerSecond | `f64` |  |  |
+| frozen | `bool` |  |  |
+| samples | `u32` |  |  |
+| averageMs | `f64` |  |  |
+| p50Ms | `f64` |  |  |
+| p95Ms | `f64` |  |  |
+| p99Ms | `f64` |  |  |
+
+### BlockEmissionRule
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| block | `string` |  | Exact namespaced identifier, all its states; short names mean minecraft namespace |
+| emission | `i32` | -1 | 0..15; -1 leaves vanilla or pack value unchanged |
+| opacity | `i32` | -1 | 0..15 light attenuation; does not change collision or face occlusion geometry |
+
+### ClientLightSample
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| block | `i32` |  |  |
+| sky | `i32` |  |  |
+| emission | `i32` |  |  |
+| opacity | `i32` |  |  |
+| renderedFullbright | `bool` |  |  |
+
+### ClientPointLight
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| x | `f64` |  |  |
+| y | `f64` |  |  |
+| z | `f64` |  |  |
+| level | `f32` | 15 |  |
+
+### ClientLightingStatus
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| ownFullbright | `bool` |  |  |
+| effectiveFullbright | `bool` |  |  |
+| rules | list&lt;[BlockEmissionRule](#blockemissionrule)&gt; |  |  |
+
+### ClientFullbrightSetRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| enabled | `bool` |  |  |
+
+### ClientBlockLightingReplaceRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| rules | list&lt;[BlockEmissionRule](#blockemissionrule)&gt; |  |  |
+
+### ClientLightSampleAtRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| x | `i32` |  |  |
+| y | `i32` |  |  |
+| z | `i32` |  |  |
+
+### ClientPointLightsReplaceRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| lights | list&lt;[ClientPointLight](#clientpointlight)&gt; |  |  |
+
+### ClientPointLightsGetResponse
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| lights | list&lt;[ClientPointLight](#clientpointlight)&gt; |  |  |
+
+### ServerSpawnSpec
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| type | `string` |  |  |
+| dimension | [Dimension](#dimension) | Overworld |  |
+| x | `f64` |  |  |
+| y | `f64` |  |  |
+| z | `f64` |  |  |
+| yaw | `f32` | 0 |  |
+| pitch | `f32` | 0 |  |
+| baby | `bool` | false |  |
+| persistent | `bool` | true |  |
+| name | `string` |  |  |
+
+### ServerActorState
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| entity | [ServerEntity](#serverentity) |  |  |
+| vx | `f64` |  |  |
+| vy | `f64` |  |  |
+| vz | `f64` |  |  |
+| pitch | `f32` |  |  |
+| headYaw | `f32` |  |  |
+| name | `string` |  |  |
+| persistent | `bool` |  |  |
+| onGround | `bool` |  |  |
+| variant | `i32` |  |  |
+| color | `i32` |  |  |
+| kind | `i32` |  |  |
+| age | `i32` |  |  |
+
+### ServerActorPose
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| entity | `u64` |  |  |
+| x | `f64` |  |  |
+| y | `f64` |  |  |
+| z | `f64` |  |  |
+| yaw | `f32` |  |  |
+| pitch | `f32` |  |  |
+| headYaw | `f32` |  |  |
+| keepVelocity | `bool` | false |  |
+
+### ServerActorAppearance
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| entity | `u64` |  |  |
+| name | `string` |  |  |
+| baby | `bool` |  |  |
+| persistent | `bool` |  |  |
+
+### ServerProjectileSpec
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| kind | [ServerProjectileKind](#serverprojectilekind) | Arrow |  |
+| dimension | [Dimension](#dimension) | Overworld |  |
+| x | `f64` |  |  |
+| y | `f64` |  |  |
+| z | `f64` |  |  |
+| vx | `f64` |  |  |
+| vy | `f64` |  |  |
+| vz | `f64` |  |  |
+| owner | `u64` | 0 |  |
+| pickup | `bool` | false |  |
+
+### ServerActorQueryRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| dimension | [Dimension](#dimension) |  |  |
+| x | `f64` |  |  |
+| y | `f64` |  |  |
+| z | `f64` |  |  |
+| radius | `f64` |  |  |
+| type | `string` |  |  |
+| limit | `u32` |  |  |
+
+### ServerActorQueryResponse
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| actors | list&lt;[ServerActorState](#serveractorstate)&gt; |  |  |
+
+### ServerActorGetRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| entity | `u64` |  |  |
+
+### ServerActorVitalsSetRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| entity | `u64` |  |  |
+| health | `f32` |  |  |
+| maxHealth | `f32` |  |  |
+
+### ServerFallingBlockSpawnRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| dimension | [Dimension](#dimension) |  |  |
+| x | `f64` |  |  |
+| y | `f64` |  |  |
+| z | `f64` |  |  |
+| block | `string` |  |  |
+
+### ServerCrystalSpawnRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| dimension | [Dimension](#dimension) |  |  |
+| x | `f64` |  |  |
+| y | `f64` |  |  |
+| z | `f64` |  |  |
+| showBase | `bool` |  |  |
+
+### ServerActorTypesResponse
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| types | list&lt;`string`&gt; |  |  |
+
+### GpuResourceUsage
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| generation | `u32` |  |  |
+| packs | `u32` |  |  |
+| buffers | `u32` |  |  |
+| textures | `u32` |  |  |
+| samplers | `u32` |  |  |
+| pipelines | `u32` |  |  |
+| layers | `u32` |  |  |
+| estimatedResourceBytes | `u64` |  |  |
+| retainedStreamBytes | `u64` |  |  |
+| pendingOps | `u32` |  |  |
+| pendingUploadBytes | `u64` |  |  |
+
+### GpuLayerInfo
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| name | `string` |  |  |
+| stage | [GpuStage](#gpustage) |  |  |
+| z | `i32` |  |  |
+| once | `bool` |  |  |
+| commands | `u32` |  |  |
+| bytes | `u64` |  |  |
+
+### GpuProfileData
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| enabled | `bool` |  |  |
+| timestampSupported | `bool` |  |  |
+| recordedLayers | `u64` |  |  |
+| drawCommands | `u64` |  |  |
+| instances | `u64` |  |  |
+| indirectDraws | `u64` |  |  |
+| dispatches | `u64` |  |  |
+| cpuRecordNanos | `u64` |  |  |
+| gpuSamples | `u64` |  |  |
+| gpuNanos | `u64` |  |  |
+
+### GpuBufferWriteBatchRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| writes | list&lt;[GpuBufferWriteRequest](#gpubufferwriterequest)&gt; |  |  |
+
+### GpuLayersGetResponse
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| layers | list&lt;[GpuLayerInfo](#gpulayerinfo)&gt; |  |  |
+
+### GpuProfileEnableRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| enabled | `bool` |  |  |
+
+### ReplayJobCancelRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| ticket | `u64` |  |  |
+
+### ReplayJobsGetResponse
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| jobs | list&lt;[ReplayCommandInfo](#replaycommandinfo)&gt; |  |  |
+
+### CustomScreenState
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| open | `bool` |  |  |
+| owned | `bool` |  |  |
+| title | `string` |  |  |
+| guiWidth | `i32` |  |  |
+| guiHeight | `i32` |  |  |
+
+### CustomScreenButtonsReplaceRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| buttons | list&lt;[ScreenButtonDef](#screenbuttondef)&gt; |  |  |
+
+### ServerRegionSpec
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| dimension | [Dimension](#dimension) | Overworld |  |
+| x | `i32` |  |  |
+| y | `i32` |  |  |
+| z | `i32` |  |  |
+| width | `u32` | 16 |  |
+| height | `u32` | 16 |  |
+| depth | `u32` | 16 |  |
+
+### ServerRegionSnapshot
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| region | [ServerRegionSpec](#serverregionspec) |  |  |
+| palette | list&lt;[BlockInfo](#blockinfo)&gt; |  |  |
+| indices | list&lt;`u16`&gt; |  |  |
+
+### ServerCellEdit
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| x | `i32` |  |  |
+| y | `i32` |  |  |
+| z | `i32` |  |  |
+| name | `string` |  |  |
+| states | list&lt;pair&lt;`string`, `string`&gt;&gt; |  |  |
+| compare | `bool` | false |  |
+| expectedHash | `u32` |  |  |
+
+### ServerBlocksApplyRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| dimension | [Dimension](#dimension) |  |  |
+| edits | list&lt;[ServerCellEdit](#servercelledit)&gt; |  |  |
+
+### ServerActorTraits
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| entity | `u64` |  |  |
+| aiEnabled | `bool` | true |  |
+| attackDamage | `f32` | -1 |  |
+| growthPaused | `bool` | false |  |
+
+### ServerActorTraitsGetRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| entity | `u64` |  |  |
+
+### ServerRecipeSpec
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| id | `string` |  |  |
+| width | `u32` |  |  |
+| height | `u32` |  |  |
+| ingredients | list&lt;`string`&gt; |  |  |
+| output | `string` |  |  |
+| count | `u32` | 1 |  |
+
+### ServerRecipeListResponse
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| recipes | list&lt;[ServerRecipeSpec](#serverrecipespec)&gt; |  |  |
+
+### ServerRecipeRemoveRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| id | `string` |  |  |
+
+### ServerContentOwnedResponse
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| entries | list&lt;[ContentEntry](#contententry)&gt; |  |  |
+
+### RemoteApiInfo
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| negotiated | `bool` |  |  |
+| revision | `u32` |  |  |
+| features | list&lt;`string`&gt; |  |  |
+
+### ServerClientApiGetRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| player | `u64` |  |  |
+
+### TimerSpec
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| id | `u32` |  |  |
+| delayMs | `u32` |  |  |
+| periodMs | `u32` | 0 |  |
+
+### TimerInfo
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| id | `u32` |  |  |
+| remainingMs | `u64` |  |  |
+| periodMs | `u32` |  |  |
+| due | `u32` |  |  |
+
+### TimerListResponse
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| timers | list&lt;[TimerInfo](#timerinfo)&gt; |  |  |
+
+### TimerAcknowledgeRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| id | `u32` |  |  |
+| count | `u32` |  |  |
+
+### TimerCancelRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| id | `u32` |  |  |
+
+### DataJobSpec
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| id | `u32` |  |  |
+| kind | [DataJobKind](#datajobkind) |  |  |
+| input | `bytes` |  |  |
+| outputLimit | `u32` | 8388608 |  |
+
+### DataJobInfo
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| id | `u32` |  |  |
+| kind | [DataJobKind](#datajobkind) |  |  |
+| state | [DataJobState](#datajobstate) |  |  |
+| outputBytes | `u32` |  |  |
+| crc32 | `u32` |  |  |
+
+### DataJobResult
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| info | [DataJobInfo](#datajobinfo) |  |  |
+| output | `bytes` |  |  |
+
+### DataJobListResponse
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| jobs | list&lt;[DataJobInfo](#datajobinfo)&gt; |  |  |
+
+### DataJobGetRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| id | `u32` |  |  |
+
+### DataJobCancelRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| id | `u32` |  |  |
+
+### DataJobReleaseRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| id | `u32` |  |  |
+
+### WorldVolumeSnapshot
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| region | [ServerRegionSpec](#serverregionspec) |  |  |
+| palette | list&lt;[BlockInfo](#blockinfo)&gt; |  |  |
+| primary | list&lt;`u16`&gt; |  |  |
+| secondary | list&lt;`u16`&gt; |  |  |
+| biomes | `bytes` |  |  |
+
+### ServerNavigationGoal
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| entity | `u64` |  |  |
+| x | `f64` |  |  |
+| y | `f64` |  |  |
+| z | `f64` |  |  |
+| ticks | `u32` |  |  |
+| speed | `f32` | 1 |  |
+
+### ServerActorNavigationGetRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| entity | `u64` |  |  |
+
+### ServerActorHeldItemSetRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| entity | `u64` |  |  |
+| item | `string` |  |  |
+
+### ServerActorHeldItemGetRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| entity | `u64` |  |  |
+
+### ServerActorHeldItemGetResponse
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| item | `string` |  |  |
+
+### ServerMobStatus
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| effect | [EffectId](#effectid) |  |  |
+| amplifier | `i32` |  |  |
+| ticks | `i32` |  |  |
+
+### ServerActorEffectsGetRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| entity | `u64` |  |  |
+
+### ServerActorEffectsGetResponse
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| effects | list&lt;[ServerMobStatus](#servermobstatus)&gt; |  |  |
+
+### ServerActorEffectSetRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| entity | `u64` |  |  |
+| effect | [EffectId](#effectid) |  |  |
+| amplifier | `i32` |  |  |
+| ticks | `i32` |  |  |
+
+### ServerActorEffectsClearRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| entity | `u64` |  |  |
 

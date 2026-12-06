@@ -1,6 +1,6 @@
 {
  "api": "perlin",
- "version": 5,
+ "version": 9,
  "tags": [
   {
    "name": "doc",
@@ -174,8 +174,8 @@
    "type": "u32",
    "value": {
     "kind": "int",
-    "value": 5,
-    "text": "5"
+    "value": 9,
+    "text": "9"
    },
    "tags": [
     {
@@ -3472,6 +3472,136 @@
     {
      "name": "Asset",
      "value": 11,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerProjectileKind",
+   "base": "u8",
+   "flags": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    }
+   ],
+   "members": [
+    {
+     "name": "Arrow",
+     "value": 0,
+     "tags": []
+    },
+    {
+     "name": "Snowball",
+     "value": 1,
+     "tags": []
+    },
+    {
+     "name": "Egg",
+     "value": 2,
+     "tags": []
+    },
+    {
+     "name": "EnderPearl",
+     "value": 3,
+     "tags": []
+    },
+    {
+     "name": "ExperienceBottle",
+     "value": 4,
+     "tags": []
+    },
+    {
+     "name": "DragonFireball",
+     "value": 5,
+     "tags": []
+    },
+    {
+     "name": "Trident",
+     "value": 7,
+     "tags": []
+    },
+    {
+     "name": "WindCharge",
+     "value": 8,
+     "tags": []
+    },
+    {
+     "name": "Firework",
+     "value": 11,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "DataJobKind",
+   "base": "u8",
+   "flags": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    }
+   ],
+   "members": [
+    {
+     "name": "Deflate",
+     "value": 0,
+     "tags": []
+    },
+    {
+     "name": "Inflate",
+     "value": 1,
+     "tags": []
+    },
+    {
+     "name": "Crc32",
+     "value": 2,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "DataJobState",
+   "base": "u8",
+   "flags": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    }
+   ],
+   "members": [
+    {
+     "name": "Queued",
+     "value": 0,
+     "tags": []
+    },
+    {
+     "name": "Running",
+     "value": 1,
+     "tags": []
+    },
+    {
+     "name": "Complete",
+     "value": 2,
+     "tags": []
+    },
+    {
+     "name": "Cancelled",
+     "value": 3,
+     "tags": []
+    },
+    {
+     "name": "Failed",
+     "value": 4,
      "tags": []
     }
    ]
@@ -22703,6 +22833,2374 @@
      "tags": []
     }
    ]
+  },
+  {
+   "name": "ClientPerformanceInfo",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      6
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "renderer",
+     "type": "string",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "fps",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "frameMsEstimate",
+     "type": "f32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "fpsCap",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "renderDistance",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "antiAliasing",
+     "type": "string",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "dynamicLights",
+     "type": "string",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "lowLatency",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "batterySaver",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "adaptivePerformance",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "MomentsInfo",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      6
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "optedIn",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "capturing",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "durationMs",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "bytes",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerTickMetrics",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      6
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "targetTicksPerSecond",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "frozen",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "samples",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "averageMs",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "p50Ms",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "p95Ms",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "p99Ms",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "BlockEmissionRule",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "block",
+     "type": "string",
+     "default": null,
+     "tags": [
+      {
+       "name": "doc",
+       "args": [
+        "Exact namespaced identifier, all its states; short names mean minecraft namespace"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "emission",
+     "type": "i32",
+     "default": {
+      "kind": "int",
+      "value": -1,
+      "text": "-1"
+     },
+     "tags": [
+      {
+       "name": "doc",
+       "args": [
+        "0..15; -1 leaves vanilla or pack value unchanged"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "opacity",
+     "type": "i32",
+     "default": {
+      "kind": "int",
+      "value": -1,
+      "text": "-1"
+     },
+     "tags": [
+      {
+       "name": "doc",
+       "args": [
+        "0..15 light attenuation; does not change collision or face occlusion geometry"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ClientLightSample",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "block",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "sky",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "emission",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "opacity",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "renderedFullbright",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ClientPointLight",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "x",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "y",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "z",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "level",
+     "type": "f32",
+     "default": {
+      "kind": "int",
+      "value": 15,
+      "text": "15"
+     },
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ClientLightingStatus",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "ownFullbright",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "effectiveFullbright",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "rules",
+     "type": {
+      "generic": "list",
+      "args": [
+       "BlockEmissionRule"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ClientFullbrightSetRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "enabled",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ClientBlockLightingReplaceRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "rules",
+     "type": {
+      "generic": "list",
+      "args": [
+       "BlockEmissionRule"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ClientLightSampleAtRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "x",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "y",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "z",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ClientPointLightsReplaceRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "lights",
+     "type": {
+      "generic": "list",
+      "args": [
+       "ClientPointLight"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ClientPointLightsGetResponse",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "lights",
+     "type": {
+      "generic": "list",
+      "args": [
+       "ClientPointLight"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerSpawnSpec",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "type",
+     "type": "string",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "dimension",
+     "type": "Dimension",
+     "default": {
+      "kind": "ident",
+      "value": "Overworld",
+      "text": "Overworld"
+     },
+     "tags": []
+    },
+    {
+     "name": "x",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "y",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "z",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "yaw",
+     "type": "f32",
+     "default": {
+      "kind": "int",
+      "value": 0,
+      "text": "0"
+     },
+     "tags": []
+    },
+    {
+     "name": "pitch",
+     "type": "f32",
+     "default": {
+      "kind": "int",
+      "value": 0,
+      "text": "0"
+     },
+     "tags": []
+    },
+    {
+     "name": "baby",
+     "type": "bool",
+     "default": {
+      "kind": "bool",
+      "value": false,
+      "text": "false"
+     },
+     "tags": []
+    },
+    {
+     "name": "persistent",
+     "type": "bool",
+     "default": {
+      "kind": "bool",
+      "value": true,
+      "text": "true"
+     },
+     "tags": []
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerActorState",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "entity",
+     "type": "ServerEntity",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "vx",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "vy",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "vz",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "pitch",
+     "type": "f32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "headYaw",
+     "type": "f32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "persistent",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "onGround",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "variant",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "color",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "kind",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "age",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerActorPose",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "entity",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "x",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "y",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "z",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "yaw",
+     "type": "f32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "pitch",
+     "type": "f32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "headYaw",
+     "type": "f32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "keepVelocity",
+     "type": "bool",
+     "default": {
+      "kind": "bool",
+      "value": false,
+      "text": "false"
+     },
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerActorAppearance",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "entity",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "baby",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "persistent",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerProjectileSpec",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "kind",
+     "type": "ServerProjectileKind",
+     "default": {
+      "kind": "ident",
+      "value": "Arrow",
+      "text": "Arrow"
+     },
+     "tags": []
+    },
+    {
+     "name": "dimension",
+     "type": "Dimension",
+     "default": {
+      "kind": "ident",
+      "value": "Overworld",
+      "text": "Overworld"
+     },
+     "tags": []
+    },
+    {
+     "name": "x",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "y",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "z",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "vx",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "vy",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "vz",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "owner",
+     "type": "u64",
+     "default": {
+      "kind": "int",
+      "value": 0,
+      "text": "0"
+     },
+     "tags": []
+    },
+    {
+     "name": "pickup",
+     "type": "bool",
+     "default": {
+      "kind": "bool",
+      "value": false,
+      "text": "false"
+     },
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerActorQueryRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "dimension",
+     "type": "Dimension",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "x",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "y",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "z",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "radius",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "type",
+     "type": "string",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "limit",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerActorQueryResponse",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "actors",
+     "type": {
+      "generic": "list",
+      "args": [
+       "ServerActorState"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerActorGetRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "entity",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerActorVitalsSetRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "entity",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "health",
+     "type": "f32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "maxHealth",
+     "type": "f32",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerFallingBlockSpawnRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "dimension",
+     "type": "Dimension",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "x",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "y",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "z",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "block",
+     "type": "string",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerCrystalSpawnRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "dimension",
+     "type": "Dimension",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "x",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "y",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "z",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "showBase",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerActorTypesResponse",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "types",
+     "type": {
+      "generic": "list",
+      "args": [
+       "string"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "GpuResourceUsage",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "generation",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "packs",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "buffers",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "textures",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "samplers",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "pipelines",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "layers",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "estimatedResourceBytes",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "retainedStreamBytes",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "pendingOps",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "pendingUploadBytes",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "GpuLayerInfo",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "name",
+     "type": "string",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "stage",
+     "type": "GpuStage",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "z",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "once",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "commands",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "bytes",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "GpuProfileData",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "enabled",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "timestampSupported",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "recordedLayers",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "drawCommands",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "instances",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "indirectDraws",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "dispatches",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "cpuRecordNanos",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "gpuSamples",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "gpuNanos",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "GpuBufferWriteBatchRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "writes",
+     "type": {
+      "generic": "list",
+      "args": [
+       "GpuBufferWriteRequest"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "GpuLayersGetResponse",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "layers",
+     "type": {
+      "generic": "list",
+      "args": [
+       "GpuLayerInfo"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "GpuProfileEnableRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "enabled",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ReplayJobCancelRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "ticket",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ReplayJobsGetResponse",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "jobs",
+     "type": {
+      "generic": "list",
+      "args": [
+       "ReplayCommandInfo"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "CustomScreenState",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "open",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "owned",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "title",
+     "type": "string",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "guiWidth",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "guiHeight",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "CustomScreenButtonsReplaceRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "buttons",
+     "type": {
+      "generic": "list",
+      "args": [
+       "ScreenButtonDef"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerRegionSpec",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "dimension",
+     "type": "Dimension",
+     "default": {
+      "kind": "ident",
+      "value": "Overworld",
+      "text": "Overworld"
+     },
+     "tags": []
+    },
+    {
+     "name": "x",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "y",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "z",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "width",
+     "type": "u32",
+     "default": {
+      "kind": "int",
+      "value": 16,
+      "text": "16"
+     },
+     "tags": []
+    },
+    {
+     "name": "height",
+     "type": "u32",
+     "default": {
+      "kind": "int",
+      "value": 16,
+      "text": "16"
+     },
+     "tags": []
+    },
+    {
+     "name": "depth",
+     "type": "u32",
+     "default": {
+      "kind": "int",
+      "value": 16,
+      "text": "16"
+     },
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerRegionSnapshot",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "region",
+     "type": "ServerRegionSpec",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "palette",
+     "type": {
+      "generic": "list",
+      "args": [
+       "BlockInfo"
+      ]
+     },
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "indices",
+     "type": {
+      "generic": "list",
+      "args": [
+       "u16"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerCellEdit",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "x",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "y",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "z",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "states",
+     "type": {
+      "generic": "list",
+      "args": [
+       {
+        "generic": "pair",
+        "args": [
+         "string",
+         "string"
+        ]
+       }
+      ]
+     },
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "compare",
+     "type": "bool",
+     "default": {
+      "kind": "bool",
+      "value": false,
+      "text": "false"
+     },
+     "tags": []
+    },
+    {
+     "name": "expectedHash",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerBlocksApplyRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "dimension",
+     "type": "Dimension",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "edits",
+     "type": {
+      "generic": "list",
+      "args": [
+       "ServerCellEdit"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerActorTraits",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "entity",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "aiEnabled",
+     "type": "bool",
+     "default": {
+      "kind": "bool",
+      "value": true,
+      "text": "true"
+     },
+     "tags": []
+    },
+    {
+     "name": "attackDamage",
+     "type": "f32",
+     "default": {
+      "kind": "int",
+      "value": -1,
+      "text": "-1"
+     },
+     "tags": []
+    },
+    {
+     "name": "growthPaused",
+     "type": "bool",
+     "default": {
+      "kind": "bool",
+      "value": false,
+      "text": "false"
+     },
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerActorTraitsGetRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "entity",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerRecipeSpec",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "id",
+     "type": "string",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "width",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "height",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "ingredients",
+     "type": {
+      "generic": "list",
+      "args": [
+       "string"
+      ]
+     },
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "output",
+     "type": "string",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "count",
+     "type": "u32",
+     "default": {
+      "kind": "int",
+      "value": 1,
+      "text": "1"
+     },
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerRecipeListResponse",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "recipes",
+     "type": {
+      "generic": "list",
+      "args": [
+       "ServerRecipeSpec"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerRecipeRemoveRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "id",
+     "type": "string",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerContentOwnedResponse",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "entries",
+     "type": {
+      "generic": "list",
+      "args": [
+       "ContentEntry"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "RemoteApiInfo",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "negotiated",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "revision",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "features",
+     "type": {
+      "generic": "list",
+      "args": [
+       "string"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerClientApiGetRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "player",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "TimerSpec",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "id",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "delayMs",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "periodMs",
+     "type": "u32",
+     "default": {
+      "kind": "int",
+      "value": 0,
+      "text": "0"
+     },
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "TimerInfo",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "id",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "remainingMs",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "periodMs",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "due",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "TimerListResponse",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "timers",
+     "type": {
+      "generic": "list",
+      "args": [
+       "TimerInfo"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "TimerAcknowledgeRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "id",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "count",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "TimerCancelRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "id",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "DataJobSpec",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "id",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "kind",
+     "type": "DataJobKind",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "input",
+     "type": "bytes",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "outputLimit",
+     "type": "u32",
+     "default": {
+      "kind": "int",
+      "value": 8388608,
+      "text": "8388608"
+     },
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "DataJobInfo",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "id",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "kind",
+     "type": "DataJobKind",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "state",
+     "type": "DataJobState",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "outputBytes",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "crc32",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "DataJobResult",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "info",
+     "type": "DataJobInfo",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "output",
+     "type": "bytes",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "DataJobListResponse",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "jobs",
+     "type": {
+      "generic": "list",
+      "args": [
+       "DataJobInfo"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "DataJobGetRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "id",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "DataJobCancelRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "id",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "DataJobReleaseRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "id",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "WorldVolumeSnapshot",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "region",
+     "type": "ServerRegionSpec",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "palette",
+     "type": {
+      "generic": "list",
+      "args": [
+       "BlockInfo"
+      ]
+     },
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "primary",
+     "type": {
+      "generic": "list",
+      "args": [
+       "u16"
+      ]
+     },
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "secondary",
+     "type": {
+      "generic": "list",
+      "args": [
+       "u16"
+      ]
+     },
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "biomes",
+     "type": "bytes",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerNavigationGoal",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "entity",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "x",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "y",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "z",
+     "type": "f64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "ticks",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "speed",
+     "type": "f32",
+     "default": {
+      "kind": "int",
+      "value": 1,
+      "text": "1"
+     },
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerActorNavigationGetRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "entity",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerActorHeldItemSetRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "entity",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "item",
+     "type": "string",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerActorHeldItemGetRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "entity",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerActorHeldItemGetResponse",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "item",
+     "type": "string",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerMobStatus",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "effect",
+     "type": "EffectId",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "amplifier",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "ticks",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerActorEffectsGetRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "entity",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerActorEffectsGetResponse",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "effects",
+     "type": {
+      "generic": "list",
+      "args": [
+       "ServerMobStatus"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerActorEffectSetRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "entity",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "effect",
+     "type": "EffectId",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "amplifier",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "ticks",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ServerActorEffectsClearRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "entity",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    }
+   ]
   }
  ],
  "ops": [
@@ -31848,6 +34346,2202 @@
      "name": "doc",
      "args": [
       "True if the active renderer and shader chain support the built-in effect"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ClientPerformanceGet",
+   "id": 33536,
+   "request": null,
+   "response": "ClientPerformanceInfo",
+   "hosts": [
+    "client"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      6
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "core"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Read effective FPS cap and renderer plus configured graphics and pacing policy. Frame time is estimated from sampled FPS, not an individual GPU timestamp"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MomentsStatus",
+   "id": 33537,
+   "request": null,
+   "response": "MomentsInfo",
+   "hosts": [
+    "client"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      6
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "replay"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Inspect opt-in status and bounded replay history without exposing raw packets"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MomentsSave",
+   "id": 33538,
+   "request": null,
+   "response": null,
+   "hosts": [
+    "client"
+   ],
+   "permissions": [
+    "Control",
+    "Files"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      6
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "Control",
+      "Files"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "replay"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Queue a moment save on the main thread. Requires user opt-in and a live buffer; does not enable capture or change settings. Success means queued, not written"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerTickMetricsGet",
+   "id": 33539,
+   "request": null,
+   "response": "ServerTickMetrics",
+   "hosts": [
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      6
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Read recent server tick processing durations and target rate. Zero samples means no timing data yet"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ClientFullbrightSet",
+   "id": 33792,
+   "request": "ClientFullbrightSetRequest",
+   "response": null,
+   "hosts": [
+    "client"
+   ],
+   "permissions": [
+    "Control"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "Control"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "render"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Force both light channels to 15 in terrain and actors and use a white lightmap; client visual only, not server lighting. Shadows and arbitrary shader-authored lighting remain independent. Released on plugin unload"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ClientLightingGet",
+   "id": 33793,
+   "request": null,
+   "response": "ClientLightingStatus",
+   "hosts": [
+    "client"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "render"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ClientBlockLightingReplace",
+   "id": 33794,
+   "request": "ClientBlockLightingReplaceRequest",
+   "response": null,
+   "hosts": [
+    "client"
+   ],
+   "permissions": [
+    "Control"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "Control"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "render"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Replace your exact-name block light rules atomically, including real client light propagation. Empty restores defaults. At most 256 per plugin; conflicts resolved by lexically first plugin name per field"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ClientLightSampleAt",
+   "id": 33795,
+   "request": "ClientLightSampleAtRequest",
+   "response": "ClientLightSample",
+   "hosts": [
+    "client"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "world"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Read propagated static light in a loaded cell; excludes moving point lights; may return Unavailable during contention"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ClientPointLightsReplace",
+   "id": 33796,
+   "request": "ClientPointLightsReplaceRequest",
+   "response": null,
+   "hosts": [
+    "client"
+   ],
+   "permissions": [
+    "Control"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "Control"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "render"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Replace own position-specific moving lights in the current world and dimension. Up to 32 per plugin, nearest lights share the renderer budget. Local visual only; cleared on unload or world change"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ClientPointLightsGet",
+   "id": 33797,
+   "request": null,
+   "response": "ClientPointLightsGetResponse",
+   "hosts": [
+    "client"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "render"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerActorSpawn",
+   "id": 33808,
+   "request": "ServerSpawnSpec",
+   "response": "u64",
+   "hosts": [
+    "server"
+   ],
+   "permissions": [
+    "World"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "World"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "entity"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Spawn a registered mob in a loaded chunk with initial pose and metadata before broadcasting; returns authoritative runtime ID. Spawn hooks can cancel"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerActorQuery",
+   "id": 33809,
+   "request": "ServerActorQueryRequest",
+   "response": "ServerActorQueryResponse",
+   "hosts": [
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "entity"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Dimension-filtered living actors, including special actor kinds. Radius 0 means unbounded; limit 1..1024"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerActorGet",
+   "id": 33810,
+   "request": "ServerActorGetRequest",
+   "response": "ServerActorState",
+   "hosts": [
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "entity"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerActorPoseSet",
+   "id": 33811,
+   "request": "ServerActorPose",
+   "response": null,
+   "hosts": [
+    "server"
+   ],
+   "permissions": [
+    "World"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "World"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "entity"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Teleport and rotate an actor in its current dimension, clear old navigation, and synchronize motion. Target chunk must be loaded"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerActorAppearanceSet",
+   "id": 33812,
+   "request": "ServerActorAppearance",
+   "response": null,
+   "hosts": [
+    "server"
+   ],
+   "permissions": [
+    "World"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "World"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "entity"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Set a living mob's custom name, age and persistence, with metadata broadcast; empty name clears it"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerActorVitalsSet",
+   "id": 33813,
+   "request": "ServerActorVitalsSetRequest",
+   "response": null,
+   "hosts": [
+    "server"
+   ],
+   "permissions": [
+    "World"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "World"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "entity"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Set authoritative health and maximum health for a living mob; health 0 kills normally. Max health in 1..2048"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerProjectileSpawn",
+   "id": 33814,
+   "request": "ServerProjectileSpec",
+   "response": "u64",
+   "hosts": [
+    "server"
+   ],
+   "permissions": [
+    "World"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "World"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "entity"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Spawn a native simulated projectile, optionally owned by an actor or player in the same dimension"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerFallingBlockSpawn",
+   "id": 33815,
+   "request": "ServerFallingBlockSpawnRequest",
+   "response": "u64",
+   "hosts": [
+    "server"
+   ],
+   "permissions": [
+    "World"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "World"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "entity"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Spawn a falling block using the named default block state; can place the block on landing"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerCrystalSpawn",
+   "id": 33816,
+   "request": "ServerCrystalSpawnRequest",
+   "response": "u64",
+   "hosts": [
+    "server"
+   ],
+   "permissions": [
+    "World"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "World"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "entity"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerActorTypes",
+   "id": 33817,
+   "request": null,
+   "response": "ServerActorTypesResponse",
+   "hosts": [
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      7
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "entity"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Enumerate registered spawnable mob identifiers including server content mods"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GpuBufferWriteBatch",
+   "id": 34048,
+   "request": "GpuBufferWriteBatchRequest",
+   "response": null,
+   "hosts": [
+    "client"
+   ],
+   "permissions": [
+    "Gpu"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "Gpu"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "gpu"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Validate every range and handle before queuing any writes in order. At most 256 writes and 8 MiB per call"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GpuResourcesGet",
+   "id": 34049,
+   "request": null,
+   "response": "GpuResourceUsage",
+   "hosts": [
+    "client"
+   ],
+   "permissions": [
+    "Gpu"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "Gpu"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "gpu"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GpuLayersGet",
+   "id": 34050,
+   "request": null,
+   "response": "GpuLayersGetResponse",
+   "hosts": [
+    "client"
+   ],
+   "permissions": [
+    "Gpu"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "Gpu"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "gpu"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GpuProfileEnable",
+   "id": 34051,
+   "request": "GpuProfileEnableRequest",
+   "response": null,
+   "hosts": [
+    "client"
+   ],
+   "permissions": [
+    "Gpu"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "Gpu"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "gpu"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Enable or disable own layer CPU recording and supported GPU timestamp profiling. Resets counters; opt-in"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GpuProfileGet",
+   "id": 34052,
+   "request": null,
+   "response": "GpuProfileData",
+   "hosts": [
+    "client"
+   ],
+   "permissions": [
+    "Gpu"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "Gpu"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "gpu"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ReplayJobCancel",
+   "id": 34064,
+   "request": "ReplayJobCancelRequest",
+   "response": null,
+   "hosts": [
+    "client"
+   ],
+   "permissions": [
+    "Control",
+    "Files"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "Control",
+      "Files"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "replay"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Cancel an owned queued replay action before execution. Use ExportCancel for running exports"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ReplayJobsGet",
+   "id": 34065,
+   "request": null,
+   "response": "ReplayJobsGetResponse",
+   "hosts": [
+    "client"
+   ],
+   "permissions": [
+    "Control",
+    "Files"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "Control",
+      "Files"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "replay"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Recent owned queued and completed replay commands"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CustomScreenGet",
+   "id": 34080,
+   "request": null,
+   "response": "CustomScreenState",
+   "hosts": [
+    "client"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "ui"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CustomScreenButtonsReplace",
+   "id": 34081,
+   "request": "CustomScreenButtonsReplaceRequest",
+   "response": null,
+   "hosts": [
+    "client"
+   ],
+   "permissions": [
+    "Control"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "Control"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "ui"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Atomically replace own Custom-screen native buttons; existing ScreenButton events. Empty clears; other screens unaffected"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerRegionRead",
+   "id": 34096,
+   "request": "ServerRegionSpec",
+   "response": "ServerRegionSnapshot",
+   "hosts": [
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "world"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Read a bounded palette-compressed region of loaded cells in YZX order; no chunk generation. At most 4096 cells"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerBlocksApply",
+   "id": 34097,
+   "request": "ServerBlocksApplyRequest",
+   "response": "u32",
+   "hosts": [
+    "server"
+   ],
+   "permissions": [
+    "World"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "World"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "world"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Prevalidate all edits, exact states, loaded chunks, unique coordinates and optional expected hashes before applying normal block updates. Up to 1024 edits; not a rollback transaction for neighbor side effects"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerActorTraitsGet",
+   "id": 34112,
+   "request": "ServerActorTraitsGetRequest",
+   "response": "ServerActorTraits",
+   "hosts": [
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "entity"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerActorTraitsSet",
+   "id": 34113,
+   "request": "ServerActorTraits",
+   "response": null,
+   "hosts": [
+    "server"
+   ],
+   "permissions": [
+    "World"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "World"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "entity"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Control native non-boss mob AI, attack damage and growth pause. Physics and environmental damage remain active; changes are live actor state"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerRecipeRegister",
+   "id": 34128,
+   "request": "ServerRecipeSpec",
+   "response": "u32",
+   "hosts": [
+    "server"
+   ],
+   "permissions": [
+    "World"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "World"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "content"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Register a namespaced shaped (1..3 by 1..3) or shapeless (width and height zero) crafting recipe of existing items. Only before players join"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerRecipeList",
+   "id": 34129,
+   "request": null,
+   "response": "ServerRecipeListResponse",
+   "hosts": [
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "content"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "List the caller's plugin recipes"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerRecipeRemove",
+   "id": 34130,
+   "request": "ServerRecipeRemoveRequest",
+   "response": null,
+   "hosts": [
+    "server"
+   ],
+   "permissions": [
+    "World"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "World"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "content"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Remove an owned recipe when no players are online; remaining network IDs stay stable"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerContentOwned",
+   "id": 34131,
+   "request": null,
+   "response": "ServerContentOwnedResponse",
+   "hosts": [
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "content"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "RemoteApiGet",
+   "id": 34144,
+   "request": null,
+   "response": "RemoteApiInfo",
+   "hosts": [
+    "client"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "mods"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Advertised Perlite server capabilities for this connection. Not an authorization grant"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerClientApiGet",
+   "id": 34145,
+   "request": "ServerClientApiGetRequest",
+   "response": "RemoteApiInfo",
+   "hosts": [
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      8
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "mods"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Client-advertised capabilities; do not trust for authorization"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TimerSet",
+   "id": 34304,
+   "request": "TimerSpec",
+   "response": null,
+   "hosts": [
+    "client",
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client",
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "mods"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Create or replace own monotonic timer. Delay at most 7 days, repeating period 10 ms to 7 days or 0 for one shot. No guest callback from a worker"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TimerList",
+   "id": 34305,
+   "request": null,
+   "response": "TimerListResponse",
+   "hosts": [
+    "client",
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client",
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "mods"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Read timer state and due occurrences without consuming them. Poll on Tick or Frame"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TimerAcknowledge",
+   "id": 34306,
+   "request": "TimerAcknowledgeRequest",
+   "response": null,
+   "hosts": [
+    "client",
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client",
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "mods"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Consume due occurrences; one-shot is removed. Repeat timers keep their original phase"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TimerCancel",
+   "id": 34307,
+   "request": "TimerCancelRequest",
+   "response": null,
+   "hosts": [
+    "client",
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client",
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "mods"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "DataJobSubmit",
+   "id": 34320,
+   "request": "DataJobSpec",
+   "response": null,
+   "hosts": [
+    "client",
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client",
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "mods"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Run bounded zlib compression/decompression or CRC32 on a host worker. 4 MiB input, 8 MiB output, four retained jobs per plugin. Caller supplies a nonzero ID"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "DataJobList",
+   "id": 34321,
+   "request": null,
+   "response": "DataJobListResponse",
+   "hosts": [
+    "client",
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client",
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "mods"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "DataJobGet",
+   "id": 34322,
+   "request": "DataJobGetRequest",
+   "response": "DataJobResult",
+   "hosts": [
+    "client",
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client",
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "mods"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Read own status or completed result without consuming it"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "DataJobCancel",
+   "id": 34323,
+   "request": "DataJobCancelRequest",
+   "response": null,
+   "hosts": [
+    "client",
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client",
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "mods"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Cancel queued work immediately or discard the result of an executing bounded codec operation"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "DataJobRelease",
+   "id": 34324,
+   "request": "DataJobReleaseRequest",
+   "response": null,
+   "hosts": [
+    "client",
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client",
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "mods"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Discard own job and result; running work cannot publish into a reused ID"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ClientRegionSnapshot",
+   "id": 34336,
+   "request": "ServerRegionSpec",
+   "response": "WorldVolumeSnapshot",
+   "hosts": [
+    "client"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "world"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Consistent snapshot of loaded local cells in current dimension, exact primary and secondary states and biome IDs, YZX order. Unknown cells use 65535 indices. At most 4096 cells"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerRegionSnapshotFull",
+   "id": 34337,
+   "request": "ServerRegionSpec",
+   "response": "WorldVolumeSnapshot",
+   "hosts": [
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "world"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Exact primary and secondary states plus per-cell biome IDs in loaded server region. At most 4096 cells, no generation"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerActorNavigate",
+   "id": 34352,
+   "request": "ServerNavigationGoal",
+   "response": null,
+   "hosts": [
+    "server"
+   ],
+   "permissions": [
+    "World"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "World"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "entity"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Temporarily override native mob AI destination using normal pathfinding, collision and environmental physics. 1..1200 ticks, speed multiplier 0.1..3; zero ticks cancels"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerActorNavigationGet",
+   "id": 34353,
+   "request": "ServerActorNavigationGetRequest",
+   "response": "ServerNavigationGoal",
+   "hosts": [
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "entity"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerActorHeldItemSet",
+   "id": 34354,
+   "request": "ServerActorHeldItemSetRequest",
+   "response": null,
+   "hosts": [
+    "server"
+   ],
+   "permissions": [
+    "World"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "World"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "entity"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Set native mob main-hand item and synchronize viewers. Empty clears. Does not change its built-in attack behavior"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerActorHeldItemGet",
+   "id": 34355,
+   "request": "ServerActorHeldItemGetRequest",
+   "response": "ServerActorHeldItemGetResponse",
+   "hosts": [
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "entity"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerActorEffectsGet",
+   "id": 34356,
+   "request": "ServerActorEffectsGetRequest",
+   "response": "ServerActorEffectsGetResponse",
+   "hosts": [
+    "server"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "entity"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerActorEffectSet",
+   "id": 34357,
+   "request": "ServerActorEffectSetRequest",
+   "response": null,
+   "hosts": [
+    "server"
+   ],
+   "permissions": [
+    "World"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "World"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "entity"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Set native simulated regeneration, poison or wither on a living mob; zero ticks removes. Does not introduce unsupported effect mechanics"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ServerActorEffectsClear",
+   "id": 34358,
+   "request": "ServerActorEffectsClearRequest",
+   "response": null,
+   "hosts": [
+    "server"
+   ],
+   "permissions": [
+    "World"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      9
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "World"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "entity"
      ]
     }
    ]

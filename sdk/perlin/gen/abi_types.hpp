@@ -9,9 +9,9 @@
 #include "perlin/meta.hpp"
 
 namespace perlin::abi {
-    inline constexpr uint32_t kSchemaVersion = 5;
+    inline constexpr uint32_t kSchemaVersion = 9;
     inline constexpr uint32_t kApiVersion = 1;
-    inline constexpr uint32_t kApiRevision = 5;
+    inline constexpr uint32_t kApiRevision = 9;
     inline constexpr uint32_t kApiOldestRevision = 1;
     inline constexpr int32_t kNeedMoreBase = 16;
     inline constexpr uint32_t kEventCancel = 1;
@@ -652,6 +652,32 @@ namespace perlin::abi {
         Bed = 9,
         Chat = 10,
         Asset = 11,
+    };
+
+    enum class ServerProjectileKind : uint8_t {
+        Arrow = 0,
+        Snowball = 1,
+        Egg = 2,
+        EnderPearl = 3,
+        ExperienceBottle = 4,
+        DragonFireball = 5,
+        Trident = 7,
+        WindCharge = 8,
+        Firework = 11,
+    };
+
+    enum class DataJobKind : uint8_t {
+        Deflate = 0,
+        Inflate = 1,
+        Crc32 = 2,
+    };
+
+    enum class DataJobState : uint8_t {
+        Queued = 0,
+        Running = 1,
+        Complete = 2,
+        Cancelled = 3,
+        Failed = 4,
     };
 
 }
@@ -3636,6 +3662,451 @@ namespace perlin::abi {
     struct LocalActorVariableRemoveRequest {
         uint64_t id{};
         std::string name;
+    };
+
+    struct ClientPerformanceInfo {
+        std::string renderer;
+        int32_t fps{};
+        float frameMsEstimate{};
+        int32_t fpsCap{};
+        int32_t renderDistance{};
+        std::string antiAliasing;
+        std::string dynamicLights;
+        bool lowLatency{};
+        bool batterySaver{};
+        bool adaptivePerformance{};
+    };
+
+    struct MomentsInfo {
+        bool optedIn{};
+        bool capturing{};
+        uint32_t durationMs{};
+        uint64_t bytes{};
+    };
+
+    struct ServerTickMetrics {
+        double targetTicksPerSecond{};
+        bool frozen{};
+        uint32_t samples{};
+        double averageMs{};
+        double p50Ms{};
+        double p95Ms{};
+        double p99Ms{};
+    };
+
+    struct BlockEmissionRule {
+        std::string block;
+        int32_t emission = -1;
+        int32_t opacity = -1;
+    };
+
+    struct ClientLightSample {
+        int32_t block{};
+        int32_t sky{};
+        int32_t emission{};
+        int32_t opacity{};
+        bool renderedFullbright{};
+    };
+
+    struct ClientPointLight {
+        double x{};
+        double y{};
+        double z{};
+        float level = 15.0f;
+    };
+
+    struct ClientLightingStatus {
+        bool ownFullbright{};
+        bool effectiveFullbright{};
+        std::vector<BlockEmissionRule> rules;
+    };
+
+    struct ClientFullbrightSetRequest {
+        bool enabled{};
+    };
+
+    struct ClientBlockLightingReplaceRequest {
+        std::vector<BlockEmissionRule> rules;
+    };
+
+    struct ClientLightSampleAtRequest {
+        int32_t x{};
+        int32_t y{};
+        int32_t z{};
+    };
+
+    struct ClientPointLightsReplaceRequest {
+        std::vector<ClientPointLight> lights;
+    };
+
+    struct ClientPointLightsGetResponse {
+        std::vector<ClientPointLight> lights;
+    };
+
+    struct ServerSpawnSpec {
+        std::string type;
+        Dimension dimension = Dimension::Overworld;
+        double x{};
+        double y{};
+        double z{};
+        float yaw = 0.0f;
+        float pitch = 0.0f;
+        bool baby = false;
+        bool persistent = true;
+        std::string name;
+    };
+
+    struct ServerActorState {
+        ServerEntity entity;
+        double vx{};
+        double vy{};
+        double vz{};
+        float pitch{};
+        float headYaw{};
+        std::string name;
+        bool persistent{};
+        bool onGround{};
+        int32_t variant{};
+        int32_t color{};
+        int32_t kind{};
+        int32_t age{};
+    };
+
+    struct ServerActorPose {
+        uint64_t entity{};
+        double x{};
+        double y{};
+        double z{};
+        float yaw{};
+        float pitch{};
+        float headYaw{};
+        bool keepVelocity = false;
+    };
+
+    struct ServerActorAppearance {
+        uint64_t entity{};
+        std::string name;
+        bool baby{};
+        bool persistent{};
+    };
+
+    struct ServerProjectileSpec {
+        ServerProjectileKind kind = ServerProjectileKind::Arrow;
+        Dimension dimension = Dimension::Overworld;
+        double x{};
+        double y{};
+        double z{};
+        double vx{};
+        double vy{};
+        double vz{};
+        uint64_t owner = 0;
+        bool pickup = false;
+    };
+
+    struct ServerActorQueryRequest {
+        Dimension dimension{};
+        double x{};
+        double y{};
+        double z{};
+        double radius{};
+        std::string type;
+        uint32_t limit{};
+    };
+
+    struct ServerActorQueryResponse {
+        std::vector<ServerActorState> actors;
+    };
+
+    struct ServerActorGetRequest {
+        uint64_t entity{};
+    };
+
+    struct ServerActorVitalsSetRequest {
+        uint64_t entity{};
+        float health{};
+        float maxHealth{};
+    };
+
+    struct ServerFallingBlockSpawnRequest {
+        Dimension dimension{};
+        double x{};
+        double y{};
+        double z{};
+        std::string block;
+    };
+
+    struct ServerCrystalSpawnRequest {
+        Dimension dimension{};
+        double x{};
+        double y{};
+        double z{};
+        bool showBase{};
+    };
+
+    struct ServerActorTypesResponse {
+        std::vector<std::string> types;
+    };
+
+    struct GpuResourceUsage {
+        uint32_t generation{};
+        uint32_t packs{};
+        uint32_t buffers{};
+        uint32_t textures{};
+        uint32_t samplers{};
+        uint32_t pipelines{};
+        uint32_t layers{};
+        uint64_t estimatedResourceBytes{};
+        uint64_t retainedStreamBytes{};
+        uint32_t pendingOps{};
+        uint64_t pendingUploadBytes{};
+    };
+
+    struct GpuLayerInfo {
+        std::string name;
+        GpuStage stage{};
+        int32_t z{};
+        bool once{};
+        uint32_t commands{};
+        uint64_t bytes{};
+    };
+
+    struct GpuProfileData {
+        bool enabled{};
+        bool timestampSupported{};
+        uint64_t recordedLayers{};
+        uint64_t drawCommands{};
+        uint64_t instances{};
+        uint64_t indirectDraws{};
+        uint64_t dispatches{};
+        uint64_t cpuRecordNanos{};
+        uint64_t gpuSamples{};
+        uint64_t gpuNanos{};
+    };
+
+    struct GpuBufferWriteBatchRequest {
+        std::vector<GpuBufferWriteRequest> writes;
+    };
+
+    struct GpuLayersGetResponse {
+        std::vector<GpuLayerInfo> layers;
+    };
+
+    struct GpuProfileEnableRequest {
+        bool enabled{};
+    };
+
+    struct ReplayJobCancelRequest {
+        uint64_t ticket{};
+    };
+
+    struct ReplayJobsGetResponse {
+        std::vector<ReplayCommandInfo> jobs;
+    };
+
+    struct CustomScreenState {
+        bool open{};
+        bool owned{};
+        std::string title;
+        int32_t guiWidth{};
+        int32_t guiHeight{};
+    };
+
+    struct CustomScreenButtonsReplaceRequest {
+        std::vector<ScreenButtonDef> buttons;
+    };
+
+    struct ServerRegionSpec {
+        Dimension dimension = Dimension::Overworld;
+        int32_t x{};
+        int32_t y{};
+        int32_t z{};
+        uint32_t width = 16;
+        uint32_t height = 16;
+        uint32_t depth = 16;
+    };
+
+    struct ServerRegionSnapshot {
+        ServerRegionSpec region;
+        std::vector<BlockInfo> palette;
+        std::vector<uint16_t> indices;
+    };
+
+    struct ServerCellEdit {
+        int32_t x{};
+        int32_t y{};
+        int32_t z{};
+        std::string name;
+        std::vector<std::pair<std::string, std::string>> states;
+        bool compare = false;
+        uint32_t expectedHash{};
+    };
+
+    struct ServerBlocksApplyRequest {
+        Dimension dimension{};
+        std::vector<ServerCellEdit> edits;
+    };
+
+    struct ServerActorTraits {
+        uint64_t entity{};
+        bool aiEnabled = true;
+        float attackDamage = -1.0f;
+        bool growthPaused = false;
+    };
+
+    struct ServerActorTraitsGetRequest {
+        uint64_t entity{};
+    };
+
+    struct ServerRecipeSpec {
+        std::string id;
+        uint32_t width{};
+        uint32_t height{};
+        std::vector<std::string> ingredients;
+        std::string output;
+        uint32_t count = 1;
+    };
+
+    struct ServerRecipeListResponse {
+        std::vector<ServerRecipeSpec> recipes;
+    };
+
+    struct ServerRecipeRemoveRequest {
+        std::string id;
+    };
+
+    struct ServerContentOwnedResponse {
+        std::vector<ContentEntry> entries;
+    };
+
+    struct RemoteApiInfo {
+        bool negotiated{};
+        uint32_t revision{};
+        std::vector<std::string> features;
+    };
+
+    struct ServerClientApiGetRequest {
+        uint64_t player{};
+    };
+
+    struct TimerSpec {
+        uint32_t id{};
+        uint32_t delayMs{};
+        uint32_t periodMs = 0;
+    };
+
+    struct TimerInfo {
+        uint32_t id{};
+        uint64_t remainingMs{};
+        uint32_t periodMs{};
+        uint32_t due{};
+    };
+
+    struct TimerListResponse {
+        std::vector<TimerInfo> timers;
+    };
+
+    struct TimerAcknowledgeRequest {
+        uint32_t id{};
+        uint32_t count{};
+    };
+
+    struct TimerCancelRequest {
+        uint32_t id{};
+    };
+
+    struct DataJobSpec {
+        uint32_t id{};
+        DataJobKind kind{};
+        std::vector<uint8_t> input;
+        uint32_t outputLimit = 8388608;
+    };
+
+    struct DataJobInfo {
+        uint32_t id{};
+        DataJobKind kind{};
+        DataJobState state{};
+        uint32_t outputBytes{};
+        uint32_t crc32{};
+    };
+
+    struct DataJobResult {
+        DataJobInfo info;
+        std::vector<uint8_t> output;
+    };
+
+    struct DataJobListResponse {
+        std::vector<DataJobInfo> jobs;
+    };
+
+    struct DataJobGetRequest {
+        uint32_t id{};
+    };
+
+    struct DataJobCancelRequest {
+        uint32_t id{};
+    };
+
+    struct DataJobReleaseRequest {
+        uint32_t id{};
+    };
+
+    struct WorldVolumeSnapshot {
+        ServerRegionSpec region;
+        std::vector<BlockInfo> palette;
+        std::vector<uint16_t> primary;
+        std::vector<uint16_t> secondary;
+        std::vector<uint8_t> biomes;
+    };
+
+    struct ServerNavigationGoal {
+        uint64_t entity{};
+        double x{};
+        double y{};
+        double z{};
+        uint32_t ticks{};
+        float speed = 1.0f;
+    };
+
+    struct ServerActorNavigationGetRequest {
+        uint64_t entity{};
+    };
+
+    struct ServerActorHeldItemSetRequest {
+        uint64_t entity{};
+        std::string item;
+    };
+
+    struct ServerActorHeldItemGetRequest {
+        uint64_t entity{};
+    };
+
+    struct ServerActorHeldItemGetResponse {
+        std::string item;
+    };
+
+    struct ServerMobStatus {
+        EffectId effect{};
+        int32_t amplifier{};
+        int32_t ticks{};
+    };
+
+    struct ServerActorEffectsGetRequest {
+        uint64_t entity{};
+    };
+
+    struct ServerActorEffectsGetResponse {
+        std::vector<ServerMobStatus> effects;
+    };
+
+    struct ServerActorEffectSetRequest {
+        uint64_t entity{};
+        EffectId effect{};
+        int32_t amplifier{};
+        int32_t ticks{};
+    };
+
+    struct ServerActorEffectsClearRequest {
+        uint64_t entity{};
     };
 
 }

@@ -1,7 +1,7 @@
 #ifndef PERLIN_ABI_TABLE_H
 #define PERLIN_ABI_TABLE_H
 
-#define PERLIN_ABI_VERSION 5
+#define PERLIN_ABI_VERSION 9
 
 #define PERLIN_ABI_OPS(X) \
     X(Log, 0x0001, LogRequest, Nothing, None, Both) \
@@ -309,7 +309,64 @@
     X(LocalActorVariableSet, 0x8251, LocalActorVariableSetRequest, Nothing, Control, Client) \
     X(LocalActorVariableRemove, 0x8252, LocalActorVariableRemoveRequest, Nothing, Control, Client) \
     X(PostEffectGet, 0x8260, Nothing, PostEffectData, None, Client) \
-    X(PostEffectAvailable, 0x8261, Nothing, bool, None, Client)
+    X(PostEffectAvailable, 0x8261, Nothing, bool, None, Client) \
+    X(ClientPerformanceGet, 0x8300, Nothing, ClientPerformanceInfo, None, Client) \
+    X(MomentsStatus, 0x8301, Nothing, MomentsInfo, None, Client) \
+    X(MomentsSave, 0x8302, Nothing, Nothing, Control | Files, Client) \
+    X(ServerTickMetricsGet, 0x8303, Nothing, ServerTickMetrics, None, Server) \
+    X(ClientFullbrightSet, 0x8400, ClientFullbrightSetRequest, Nothing, Control, Client) \
+    X(ClientLightingGet, 0x8401, Nothing, ClientLightingStatus, None, Client) \
+    X(ClientBlockLightingReplace, 0x8402, ClientBlockLightingReplaceRequest, Nothing, Control, Client) \
+    X(ClientLightSampleAt, 0x8403, ClientLightSampleAtRequest, ClientLightSample, None, Client) \
+    X(ClientPointLightsReplace, 0x8404, ClientPointLightsReplaceRequest, Nothing, Control, Client) \
+    X(ClientPointLightsGet, 0x8405, Nothing, ClientPointLightsGetResponse, None, Client) \
+    X(ServerActorSpawn, 0x8410, ServerSpawnSpec, uint64_t, World, Server) \
+    X(ServerActorQuery, 0x8411, ServerActorQueryRequest, ServerActorQueryResponse, None, Server) \
+    X(ServerActorGet, 0x8412, ServerActorGetRequest, ServerActorState, None, Server) \
+    X(ServerActorPoseSet, 0x8413, ServerActorPose, Nothing, World, Server) \
+    X(ServerActorAppearanceSet, 0x8414, ServerActorAppearance, Nothing, World, Server) \
+    X(ServerActorVitalsSet, 0x8415, ServerActorVitalsSetRequest, Nothing, World, Server) \
+    X(ServerProjectileSpawn, 0x8416, ServerProjectileSpec, uint64_t, World, Server) \
+    X(ServerFallingBlockSpawn, 0x8417, ServerFallingBlockSpawnRequest, uint64_t, World, Server) \
+    X(ServerCrystalSpawn, 0x8418, ServerCrystalSpawnRequest, uint64_t, World, Server) \
+    X(ServerActorTypes, 0x8419, Nothing, ServerActorTypesResponse, None, Server) \
+    X(GpuBufferWriteBatch, 0x8500, GpuBufferWriteBatchRequest, Nothing, Gpu, Client) \
+    X(GpuResourcesGet, 0x8501, Nothing, GpuResourceUsage, Gpu, Client) \
+    X(GpuLayersGet, 0x8502, Nothing, GpuLayersGetResponse, Gpu, Client) \
+    X(GpuProfileEnable, 0x8503, GpuProfileEnableRequest, Nothing, Gpu, Client) \
+    X(GpuProfileGet, 0x8504, Nothing, GpuProfileData, Gpu, Client) \
+    X(ReplayJobCancel, 0x8510, ReplayJobCancelRequest, Nothing, Control | Files, Client) \
+    X(ReplayJobsGet, 0x8511, Nothing, ReplayJobsGetResponse, Control | Files, Client) \
+    X(CustomScreenGet, 0x8520, Nothing, CustomScreenState, None, Client) \
+    X(CustomScreenButtonsReplace, 0x8521, CustomScreenButtonsReplaceRequest, Nothing, Control, Client) \
+    X(ServerRegionRead, 0x8530, ServerRegionSpec, ServerRegionSnapshot, None, Server) \
+    X(ServerBlocksApply, 0x8531, ServerBlocksApplyRequest, uint32_t, World, Server) \
+    X(ServerActorTraitsGet, 0x8540, ServerActorTraitsGetRequest, ServerActorTraits, None, Server) \
+    X(ServerActorTraitsSet, 0x8541, ServerActorTraits, Nothing, World, Server) \
+    X(ServerRecipeRegister, 0x8550, ServerRecipeSpec, uint32_t, World, Server) \
+    X(ServerRecipeList, 0x8551, Nothing, ServerRecipeListResponse, None, Server) \
+    X(ServerRecipeRemove, 0x8552, ServerRecipeRemoveRequest, Nothing, World, Server) \
+    X(ServerContentOwned, 0x8553, Nothing, ServerContentOwnedResponse, None, Server) \
+    X(RemoteApiGet, 0x8560, Nothing, RemoteApiInfo, None, Client) \
+    X(ServerClientApiGet, 0x8561, ServerClientApiGetRequest, RemoteApiInfo, None, Server) \
+    X(TimerSet, 0x8600, TimerSpec, Nothing, None, Both) \
+    X(TimerList, 0x8601, Nothing, TimerListResponse, None, Both) \
+    X(TimerAcknowledge, 0x8602, TimerAcknowledgeRequest, Nothing, None, Both) \
+    X(TimerCancel, 0x8603, TimerCancelRequest, Nothing, None, Both) \
+    X(DataJobSubmit, 0x8610, DataJobSpec, Nothing, None, Both) \
+    X(DataJobList, 0x8611, Nothing, DataJobListResponse, None, Both) \
+    X(DataJobGet, 0x8612, DataJobGetRequest, DataJobResult, None, Both) \
+    X(DataJobCancel, 0x8613, DataJobCancelRequest, Nothing, None, Both) \
+    X(DataJobRelease, 0x8614, DataJobReleaseRequest, Nothing, None, Both) \
+    X(ClientRegionSnapshot, 0x8620, ServerRegionSpec, WorldVolumeSnapshot, None, Client) \
+    X(ServerRegionSnapshotFull, 0x8621, ServerRegionSpec, WorldVolumeSnapshot, None, Server) \
+    X(ServerActorNavigate, 0x8630, ServerNavigationGoal, Nothing, World, Server) \
+    X(ServerActorNavigationGet, 0x8631, ServerActorNavigationGetRequest, ServerNavigationGoal, None, Server) \
+    X(ServerActorHeldItemSet, 0x8632, ServerActorHeldItemSetRequest, Nothing, World, Server) \
+    X(ServerActorHeldItemGet, 0x8633, ServerActorHeldItemGetRequest, ServerActorHeldItemGetResponse, None, Server) \
+    X(ServerActorEffectsGet, 0x8634, ServerActorEffectsGetRequest, ServerActorEffectsGetResponse, None, Server) \
+    X(ServerActorEffectSet, 0x8635, ServerActorEffectSetRequest, Nothing, World, Server) \
+    X(ServerActorEffectsClear, 0x8636, ServerActorEffectsClearRequest, Nothing, World, Server)
 
 #define PERLIN_ABI_EVENTS(X) \
     X(Load, 1, EventNothing, Both, Internal) \

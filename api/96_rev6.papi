@@ -1,0 +1,13 @@
+# Revision 6: graphics, diagnostics and user-authorized instant replays.
+struct ClientPerformanceInfo @since(6) {
+    renderer: string; fps: i32; frameMsEstimate: f32; fpsCap: i32; renderDistance: i32;
+    antiAliasing: string; dynamicLights: string; lowLatency: bool; batterySaver: bool; adaptivePerformance: bool;
+}
+struct MomentsInfo @since(6) { optedIn: bool; capturing: bool; durationMs: u32; bytes: u64; }
+struct ServerTickMetrics @since(6) {
+    targetTicksPerSecond: f64; frozen: bool; samples: u32; averageMs: f64; p50Ms: f64; p95Ms: f64; p99Ms: f64;
+}
+op ClientPerformanceGet = 0x8300 @since(6) @hosts(client) @category(core) -> ClientPerformanceInfo @doc("Read effective FPS cap and renderer plus configured graphics and pacing policy. Frame time is estimated from sampled FPS, not an individual GPU timestamp");
+op MomentsStatus = 0x8301 @since(6) @hosts(client) @category(replay) -> MomentsInfo @doc("Inspect opt-in status and bounded replay history without exposing raw packets");
+op MomentsSave = 0x8302 @since(6) @hosts(client) @permission(Control, Files) @category(replay) @doc("Queue a moment save on the main thread. Requires user opt-in and a live buffer; does not enable capture or change settings. Success means queued, not written");
+op ServerTickMetricsGet = 0x8303 @since(6) @hosts(server) @category(server) -> ServerTickMetrics @doc("Read recent server tick processing durations and target rate. Zero samples means no timing data yet");

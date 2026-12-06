@@ -31,3 +31,9 @@ For revision 4 replay and local-actor examples, see [Client automation](docs/AUT
 For revision 5, see [Retained graphics and expanded host access](docs/REVISION5.md).
 
 The complete revision 5 SDK also includes [subsystem extensions](docs/EXTENSIONS.md) from the expanded revision 4 client.
+
+For revision 9, see [Timers, asynchronous jobs, world snapshots and native mob control](docs/REVISION9.md).
+
+For revision 8, see [GPU, jobs, world tools, content and peer capabilities](docs/REVISION8.md).
+
+For revision 7, see [Lighting and authoritative server actors](docs/REVISION7.md).

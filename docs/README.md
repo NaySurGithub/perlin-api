@@ -23,3 +23,7 @@
 [Revision 5: retained graphics, batch calls and mounted pack assets](REVISION5.md)
 
 [Subsystem extensions](EXTENSIONS.md) — restored screen replacement, audio voices, runtime assets, services, and local-world controls.
+
+[Revision 7: lighting and authoritative server actors](REVISION7.md).
+
+See [Expansion roadmap](EXPANSION_ROADMAP.md) for the current revision and proposed future capabilities.

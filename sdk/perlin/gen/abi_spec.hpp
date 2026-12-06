@@ -313,6 +313,63 @@ namespace perlin::abi {
         LocalActorVariableRemove = 0x8252,
         PostEffectGet = 0x8260,
         PostEffectAvailable = 0x8261,
+        ClientPerformanceGet = 0x8300,
+        MomentsStatus = 0x8301,
+        MomentsSave = 0x8302,
+        ServerTickMetricsGet = 0x8303,
+        ClientFullbrightSet = 0x8400,
+        ClientLightingGet = 0x8401,
+        ClientBlockLightingReplace = 0x8402,
+        ClientLightSampleAt = 0x8403,
+        ClientPointLightsReplace = 0x8404,
+        ClientPointLightsGet = 0x8405,
+        ServerActorSpawn = 0x8410,
+        ServerActorQuery = 0x8411,
+        ServerActorGet = 0x8412,
+        ServerActorPoseSet = 0x8413,
+        ServerActorAppearanceSet = 0x8414,
+        ServerActorVitalsSet = 0x8415,
+        ServerProjectileSpawn = 0x8416,
+        ServerFallingBlockSpawn = 0x8417,
+        ServerCrystalSpawn = 0x8418,
+        ServerActorTypes = 0x8419,
+        GpuBufferWriteBatch = 0x8500,
+        GpuResourcesGet = 0x8501,
+        GpuLayersGet = 0x8502,
+        GpuProfileEnable = 0x8503,
+        GpuProfileGet = 0x8504,
+        ReplayJobCancel = 0x8510,
+        ReplayJobsGet = 0x8511,
+        CustomScreenGet = 0x8520,
+        CustomScreenButtonsReplace = 0x8521,
+        ServerRegionRead = 0x8530,
+        ServerBlocksApply = 0x8531,
+        ServerActorTraitsGet = 0x8540,
+        ServerActorTraitsSet = 0x8541,
+        ServerRecipeRegister = 0x8550,
+        ServerRecipeList = 0x8551,
+        ServerRecipeRemove = 0x8552,
+        ServerContentOwned = 0x8553,
+        RemoteApiGet = 0x8560,
+        ServerClientApiGet = 0x8561,
+        TimerSet = 0x8600,
+        TimerList = 0x8601,
+        TimerAcknowledge = 0x8602,
+        TimerCancel = 0x8603,
+        DataJobSubmit = 0x8610,
+        DataJobList = 0x8611,
+        DataJobGet = 0x8612,
+        DataJobCancel = 0x8613,
+        DataJobRelease = 0x8614,
+        ClientRegionSnapshot = 0x8620,
+        ServerRegionSnapshotFull = 0x8621,
+        ServerActorNavigate = 0x8630,
+        ServerActorNavigationGet = 0x8631,
+        ServerActorHeldItemSet = 0x8632,
+        ServerActorHeldItemGet = 0x8633,
+        ServerActorEffectsGet = 0x8634,
+        ServerActorEffectSet = 0x8635,
+        ServerActorEffectsClear = 0x8636,
     };
 
     enum class Event : uint32_t {
@@ -3466,6 +3523,576 @@ namespace perlin::abi {
         static constexpr std::string_view kName = "PostEffectAvailable";
         static constexpr std::string_view kCategory = "render";
     };
+    template <> struct OpSpec<Op::ClientPerformanceGet> {
+        using Request = Nothing;
+        using Response = ClientPerformanceInfo;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 6;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ClientPerformanceGet";
+        static constexpr std::string_view kCategory = "core";
+    };
+    template <> struct OpSpec<Op::MomentsStatus> {
+        using Request = Nothing;
+        using Response = MomentsInfo;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 6;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "MomentsStatus";
+        static constexpr std::string_view kCategory = "replay";
+    };
+    template <> struct OpSpec<Op::MomentsSave> {
+        using Request = Nothing;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::Control) | static_cast<uint32_t>(Permission::Files);
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 6;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "MomentsSave";
+        static constexpr std::string_view kCategory = "replay";
+    };
+    template <> struct OpSpec<Op::ServerTickMetricsGet> {
+        using Request = Nothing;
+        using Response = ServerTickMetrics;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 6;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerTickMetricsGet";
+        static constexpr std::string_view kCategory = "server";
+    };
+    template <> struct OpSpec<Op::ClientFullbrightSet> {
+        using Request = ClientFullbrightSetRequest;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::Control);
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 7;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ClientFullbrightSet";
+        static constexpr std::string_view kCategory = "render";
+    };
+    template <> struct OpSpec<Op::ClientLightingGet> {
+        using Request = Nothing;
+        using Response = ClientLightingStatus;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 7;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ClientLightingGet";
+        static constexpr std::string_view kCategory = "render";
+    };
+    template <> struct OpSpec<Op::ClientBlockLightingReplace> {
+        using Request = ClientBlockLightingReplaceRequest;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::Control);
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 7;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ClientBlockLightingReplace";
+        static constexpr std::string_view kCategory = "render";
+    };
+    template <> struct OpSpec<Op::ClientLightSampleAt> {
+        using Request = ClientLightSampleAtRequest;
+        using Response = ClientLightSample;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 7;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ClientLightSampleAt";
+        static constexpr std::string_view kCategory = "world";
+    };
+    template <> struct OpSpec<Op::ClientPointLightsReplace> {
+        using Request = ClientPointLightsReplaceRequest;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::Control);
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 7;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ClientPointLightsReplace";
+        static constexpr std::string_view kCategory = "render";
+    };
+    template <> struct OpSpec<Op::ClientPointLightsGet> {
+        using Request = Nothing;
+        using Response = ClientPointLightsGetResponse;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 7;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ClientPointLightsGet";
+        static constexpr std::string_view kCategory = "render";
+    };
+    template <> struct OpSpec<Op::ServerActorSpawn> {
+        using Request = ServerSpawnSpec;
+        using Response = uint64_t;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::World);
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 7;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerActorSpawn";
+        static constexpr std::string_view kCategory = "entity";
+    };
+    template <> struct OpSpec<Op::ServerActorQuery> {
+        using Request = ServerActorQueryRequest;
+        using Response = ServerActorQueryResponse;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 7;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerActorQuery";
+        static constexpr std::string_view kCategory = "entity";
+    };
+    template <> struct OpSpec<Op::ServerActorGet> {
+        using Request = ServerActorGetRequest;
+        using Response = ServerActorState;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 7;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerActorGet";
+        static constexpr std::string_view kCategory = "entity";
+    };
+    template <> struct OpSpec<Op::ServerActorPoseSet> {
+        using Request = ServerActorPose;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::World);
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 7;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerActorPoseSet";
+        static constexpr std::string_view kCategory = "entity";
+    };
+    template <> struct OpSpec<Op::ServerActorAppearanceSet> {
+        using Request = ServerActorAppearance;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::World);
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 7;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerActorAppearanceSet";
+        static constexpr std::string_view kCategory = "entity";
+    };
+    template <> struct OpSpec<Op::ServerActorVitalsSet> {
+        using Request = ServerActorVitalsSetRequest;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::World);
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 7;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerActorVitalsSet";
+        static constexpr std::string_view kCategory = "entity";
+    };
+    template <> struct OpSpec<Op::ServerProjectileSpawn> {
+        using Request = ServerProjectileSpec;
+        using Response = uint64_t;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::World);
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 7;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerProjectileSpawn";
+        static constexpr std::string_view kCategory = "entity";
+    };
+    template <> struct OpSpec<Op::ServerFallingBlockSpawn> {
+        using Request = ServerFallingBlockSpawnRequest;
+        using Response = uint64_t;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::World);
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 7;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerFallingBlockSpawn";
+        static constexpr std::string_view kCategory = "entity";
+    };
+    template <> struct OpSpec<Op::ServerCrystalSpawn> {
+        using Request = ServerCrystalSpawnRequest;
+        using Response = uint64_t;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::World);
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 7;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerCrystalSpawn";
+        static constexpr std::string_view kCategory = "entity";
+    };
+    template <> struct OpSpec<Op::ServerActorTypes> {
+        using Request = Nothing;
+        using Response = ServerActorTypesResponse;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 7;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerActorTypes";
+        static constexpr std::string_view kCategory = "entity";
+    };
+    template <> struct OpSpec<Op::GpuBufferWriteBatch> {
+        using Request = GpuBufferWriteBatchRequest;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::Gpu);
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 8;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "GpuBufferWriteBatch";
+        static constexpr std::string_view kCategory = "gpu";
+    };
+    template <> struct OpSpec<Op::GpuResourcesGet> {
+        using Request = Nothing;
+        using Response = GpuResourceUsage;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::Gpu);
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 8;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "GpuResourcesGet";
+        static constexpr std::string_view kCategory = "gpu";
+    };
+    template <> struct OpSpec<Op::GpuLayersGet> {
+        using Request = Nothing;
+        using Response = GpuLayersGetResponse;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::Gpu);
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 8;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "GpuLayersGet";
+        static constexpr std::string_view kCategory = "gpu";
+    };
+    template <> struct OpSpec<Op::GpuProfileEnable> {
+        using Request = GpuProfileEnableRequest;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::Gpu);
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 8;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "GpuProfileEnable";
+        static constexpr std::string_view kCategory = "gpu";
+    };
+    template <> struct OpSpec<Op::GpuProfileGet> {
+        using Request = Nothing;
+        using Response = GpuProfileData;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::Gpu);
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 8;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "GpuProfileGet";
+        static constexpr std::string_view kCategory = "gpu";
+    };
+    template <> struct OpSpec<Op::ReplayJobCancel> {
+        using Request = ReplayJobCancelRequest;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::Control) | static_cast<uint32_t>(Permission::Files);
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 8;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ReplayJobCancel";
+        static constexpr std::string_view kCategory = "replay";
+    };
+    template <> struct OpSpec<Op::ReplayJobsGet> {
+        using Request = Nothing;
+        using Response = ReplayJobsGetResponse;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::Control) | static_cast<uint32_t>(Permission::Files);
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 8;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ReplayJobsGet";
+        static constexpr std::string_view kCategory = "replay";
+    };
+    template <> struct OpSpec<Op::CustomScreenGet> {
+        using Request = Nothing;
+        using Response = CustomScreenState;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 8;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "CustomScreenGet";
+        static constexpr std::string_view kCategory = "ui";
+    };
+    template <> struct OpSpec<Op::CustomScreenButtonsReplace> {
+        using Request = CustomScreenButtonsReplaceRequest;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::Control);
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 8;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "CustomScreenButtonsReplace";
+        static constexpr std::string_view kCategory = "ui";
+    };
+    template <> struct OpSpec<Op::ServerRegionRead> {
+        using Request = ServerRegionSpec;
+        using Response = ServerRegionSnapshot;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 8;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerRegionRead";
+        static constexpr std::string_view kCategory = "world";
+    };
+    template <> struct OpSpec<Op::ServerBlocksApply> {
+        using Request = ServerBlocksApplyRequest;
+        using Response = uint32_t;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::World);
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 8;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerBlocksApply";
+        static constexpr std::string_view kCategory = "world";
+    };
+    template <> struct OpSpec<Op::ServerActorTraitsGet> {
+        using Request = ServerActorTraitsGetRequest;
+        using Response = ServerActorTraits;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 8;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerActorTraitsGet";
+        static constexpr std::string_view kCategory = "entity";
+    };
+    template <> struct OpSpec<Op::ServerActorTraitsSet> {
+        using Request = ServerActorTraits;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::World);
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 8;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerActorTraitsSet";
+        static constexpr std::string_view kCategory = "entity";
+    };
+    template <> struct OpSpec<Op::ServerRecipeRegister> {
+        using Request = ServerRecipeSpec;
+        using Response = uint32_t;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::World);
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 8;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerRecipeRegister";
+        static constexpr std::string_view kCategory = "content";
+    };
+    template <> struct OpSpec<Op::ServerRecipeList> {
+        using Request = Nothing;
+        using Response = ServerRecipeListResponse;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 8;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerRecipeList";
+        static constexpr std::string_view kCategory = "content";
+    };
+    template <> struct OpSpec<Op::ServerRecipeRemove> {
+        using Request = ServerRecipeRemoveRequest;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::World);
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 8;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerRecipeRemove";
+        static constexpr std::string_view kCategory = "content";
+    };
+    template <> struct OpSpec<Op::ServerContentOwned> {
+        using Request = Nothing;
+        using Response = ServerContentOwnedResponse;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 8;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerContentOwned";
+        static constexpr std::string_view kCategory = "content";
+    };
+    template <> struct OpSpec<Op::RemoteApiGet> {
+        using Request = Nothing;
+        using Response = RemoteApiInfo;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 8;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "RemoteApiGet";
+        static constexpr std::string_view kCategory = "mods";
+    };
+    template <> struct OpSpec<Op::ServerClientApiGet> {
+        using Request = ServerClientApiGetRequest;
+        using Response = RemoteApiInfo;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 8;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerClientApiGet";
+        static constexpr std::string_view kCategory = "mods";
+    };
+    template <> struct OpSpec<Op::TimerSet> {
+        using Request = TimerSpec;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Both;
+        static constexpr uint32_t kSince = 9;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "TimerSet";
+        static constexpr std::string_view kCategory = "mods";
+    };
+    template <> struct OpSpec<Op::TimerList> {
+        using Request = Nothing;
+        using Response = TimerListResponse;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Both;
+        static constexpr uint32_t kSince = 9;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "TimerList";
+        static constexpr std::string_view kCategory = "mods";
+    };
+    template <> struct OpSpec<Op::TimerAcknowledge> {
+        using Request = TimerAcknowledgeRequest;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Both;
+        static constexpr uint32_t kSince = 9;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "TimerAcknowledge";
+        static constexpr std::string_view kCategory = "mods";
+    };
+    template <> struct OpSpec<Op::TimerCancel> {
+        using Request = TimerCancelRequest;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Both;
+        static constexpr uint32_t kSince = 9;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "TimerCancel";
+        static constexpr std::string_view kCategory = "mods";
+    };
+    template <> struct OpSpec<Op::DataJobSubmit> {
+        using Request = DataJobSpec;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Both;
+        static constexpr uint32_t kSince = 9;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "DataJobSubmit";
+        static constexpr std::string_view kCategory = "mods";
+    };
+    template <> struct OpSpec<Op::DataJobList> {
+        using Request = Nothing;
+        using Response = DataJobListResponse;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Both;
+        static constexpr uint32_t kSince = 9;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "DataJobList";
+        static constexpr std::string_view kCategory = "mods";
+    };
+    template <> struct OpSpec<Op::DataJobGet> {
+        using Request = DataJobGetRequest;
+        using Response = DataJobResult;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Both;
+        static constexpr uint32_t kSince = 9;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "DataJobGet";
+        static constexpr std::string_view kCategory = "mods";
+    };
+    template <> struct OpSpec<Op::DataJobCancel> {
+        using Request = DataJobCancelRequest;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Both;
+        static constexpr uint32_t kSince = 9;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "DataJobCancel";
+        static constexpr std::string_view kCategory = "mods";
+    };
+    template <> struct OpSpec<Op::DataJobRelease> {
+        using Request = DataJobReleaseRequest;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Both;
+        static constexpr uint32_t kSince = 9;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "DataJobRelease";
+        static constexpr std::string_view kCategory = "mods";
+    };
+    template <> struct OpSpec<Op::ClientRegionSnapshot> {
+        using Request = ServerRegionSpec;
+        using Response = WorldVolumeSnapshot;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 9;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ClientRegionSnapshot";
+        static constexpr std::string_view kCategory = "world";
+    };
+    template <> struct OpSpec<Op::ServerRegionSnapshotFull> {
+        using Request = ServerRegionSpec;
+        using Response = WorldVolumeSnapshot;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 9;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerRegionSnapshotFull";
+        static constexpr std::string_view kCategory = "world";
+    };
+    template <> struct OpSpec<Op::ServerActorNavigate> {
+        using Request = ServerNavigationGoal;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::World);
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 9;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerActorNavigate";
+        static constexpr std::string_view kCategory = "entity";
+    };
+    template <> struct OpSpec<Op::ServerActorNavigationGet> {
+        using Request = ServerActorNavigationGetRequest;
+        using Response = ServerNavigationGoal;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 9;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerActorNavigationGet";
+        static constexpr std::string_view kCategory = "entity";
+    };
+    template <> struct OpSpec<Op::ServerActorHeldItemSet> {
+        using Request = ServerActorHeldItemSetRequest;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::World);
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 9;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerActorHeldItemSet";
+        static constexpr std::string_view kCategory = "entity";
+    };
+    template <> struct OpSpec<Op::ServerActorHeldItemGet> {
+        using Request = ServerActorHeldItemGetRequest;
+        using Response = ServerActorHeldItemGetResponse;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 9;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerActorHeldItemGet";
+        static constexpr std::string_view kCategory = "entity";
+    };
+    template <> struct OpSpec<Op::ServerActorEffectsGet> {
+        using Request = ServerActorEffectsGetRequest;
+        using Response = ServerActorEffectsGetResponse;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 9;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerActorEffectsGet";
+        static constexpr std::string_view kCategory = "entity";
+    };
+    template <> struct OpSpec<Op::ServerActorEffectSet> {
+        using Request = ServerActorEffectSetRequest;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::World);
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 9;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerActorEffectSet";
+        static constexpr std::string_view kCategory = "entity";
+    };
+    template <> struct OpSpec<Op::ServerActorEffectsClear> {
+        using Request = ServerActorEffectsClearRequest;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::World);
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 9;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ServerActorEffectsClear";
+        static constexpr std::string_view kCategory = "entity";
+    };
 
     template <Event E> struct EventSpec;
     template <> struct EventSpec<Event::Load> {
@@ -4499,6 +5126,63 @@ namespace perlin::abi {
         case Op::LocalActorVariableRemove: return OpSpec<Op::LocalActorVariableRemove>::kPermission;
         case Op::PostEffectGet: return OpSpec<Op::PostEffectGet>::kPermission;
         case Op::PostEffectAvailable: return OpSpec<Op::PostEffectAvailable>::kPermission;
+        case Op::ClientPerformanceGet: return OpSpec<Op::ClientPerformanceGet>::kPermission;
+        case Op::MomentsStatus: return OpSpec<Op::MomentsStatus>::kPermission;
+        case Op::MomentsSave: return OpSpec<Op::MomentsSave>::kPermission;
+        case Op::ServerTickMetricsGet: return OpSpec<Op::ServerTickMetricsGet>::kPermission;
+        case Op::ClientFullbrightSet: return OpSpec<Op::ClientFullbrightSet>::kPermission;
+        case Op::ClientLightingGet: return OpSpec<Op::ClientLightingGet>::kPermission;
+        case Op::ClientBlockLightingReplace: return OpSpec<Op::ClientBlockLightingReplace>::kPermission;
+        case Op::ClientLightSampleAt: return OpSpec<Op::ClientLightSampleAt>::kPermission;
+        case Op::ClientPointLightsReplace: return OpSpec<Op::ClientPointLightsReplace>::kPermission;
+        case Op::ClientPointLightsGet: return OpSpec<Op::ClientPointLightsGet>::kPermission;
+        case Op::ServerActorSpawn: return OpSpec<Op::ServerActorSpawn>::kPermission;
+        case Op::ServerActorQuery: return OpSpec<Op::ServerActorQuery>::kPermission;
+        case Op::ServerActorGet: return OpSpec<Op::ServerActorGet>::kPermission;
+        case Op::ServerActorPoseSet: return OpSpec<Op::ServerActorPoseSet>::kPermission;
+        case Op::ServerActorAppearanceSet: return OpSpec<Op::ServerActorAppearanceSet>::kPermission;
+        case Op::ServerActorVitalsSet: return OpSpec<Op::ServerActorVitalsSet>::kPermission;
+        case Op::ServerProjectileSpawn: return OpSpec<Op::ServerProjectileSpawn>::kPermission;
+        case Op::ServerFallingBlockSpawn: return OpSpec<Op::ServerFallingBlockSpawn>::kPermission;
+        case Op::ServerCrystalSpawn: return OpSpec<Op::ServerCrystalSpawn>::kPermission;
+        case Op::ServerActorTypes: return OpSpec<Op::ServerActorTypes>::kPermission;
+        case Op::GpuBufferWriteBatch: return OpSpec<Op::GpuBufferWriteBatch>::kPermission;
+        case Op::GpuResourcesGet: return OpSpec<Op::GpuResourcesGet>::kPermission;
+        case Op::GpuLayersGet: return OpSpec<Op::GpuLayersGet>::kPermission;
+        case Op::GpuProfileEnable: return OpSpec<Op::GpuProfileEnable>::kPermission;
+        case Op::GpuProfileGet: return OpSpec<Op::GpuProfileGet>::kPermission;
+        case Op::ReplayJobCancel: return OpSpec<Op::ReplayJobCancel>::kPermission;
+        case Op::ReplayJobsGet: return OpSpec<Op::ReplayJobsGet>::kPermission;
+        case Op::CustomScreenGet: return OpSpec<Op::CustomScreenGet>::kPermission;
+        case Op::CustomScreenButtonsReplace: return OpSpec<Op::CustomScreenButtonsReplace>::kPermission;
+        case Op::ServerRegionRead: return OpSpec<Op::ServerRegionRead>::kPermission;
+        case Op::ServerBlocksApply: return OpSpec<Op::ServerBlocksApply>::kPermission;
+        case Op::ServerActorTraitsGet: return OpSpec<Op::ServerActorTraitsGet>::kPermission;
+        case Op::ServerActorTraitsSet: return OpSpec<Op::ServerActorTraitsSet>::kPermission;
+        case Op::ServerRecipeRegister: return OpSpec<Op::ServerRecipeRegister>::kPermission;
+        case Op::ServerRecipeList: return OpSpec<Op::ServerRecipeList>::kPermission;
+        case Op::ServerRecipeRemove: return OpSpec<Op::ServerRecipeRemove>::kPermission;
+        case Op::ServerContentOwned: return OpSpec<Op::ServerContentOwned>::kPermission;
+        case Op::RemoteApiGet: return OpSpec<Op::RemoteApiGet>::kPermission;
+        case Op::ServerClientApiGet: return OpSpec<Op::ServerClientApiGet>::kPermission;
+        case Op::TimerSet: return OpSpec<Op::TimerSet>::kPermission;
+        case Op::TimerList: return OpSpec<Op::TimerList>::kPermission;
+        case Op::TimerAcknowledge: return OpSpec<Op::TimerAcknowledge>::kPermission;
+        case Op::TimerCancel: return OpSpec<Op::TimerCancel>::kPermission;
+        case Op::DataJobSubmit: return OpSpec<Op::DataJobSubmit>::kPermission;
+        case Op::DataJobList: return OpSpec<Op::DataJobList>::kPermission;
+        case Op::DataJobGet: return OpSpec<Op::DataJobGet>::kPermission;
+        case Op::DataJobCancel: return OpSpec<Op::DataJobCancel>::kPermission;
+        case Op::DataJobRelease: return OpSpec<Op::DataJobRelease>::kPermission;
+        case Op::ClientRegionSnapshot: return OpSpec<Op::ClientRegionSnapshot>::kPermission;
+        case Op::ServerRegionSnapshotFull: return OpSpec<Op::ServerRegionSnapshotFull>::kPermission;
+        case Op::ServerActorNavigate: return OpSpec<Op::ServerActorNavigate>::kPermission;
+        case Op::ServerActorNavigationGet: return OpSpec<Op::ServerActorNavigationGet>::kPermission;
+        case Op::ServerActorHeldItemSet: return OpSpec<Op::ServerActorHeldItemSet>::kPermission;
+        case Op::ServerActorHeldItemGet: return OpSpec<Op::ServerActorHeldItemGet>::kPermission;
+        case Op::ServerActorEffectsGet: return OpSpec<Op::ServerActorEffectsGet>::kPermission;
+        case Op::ServerActorEffectSet: return OpSpec<Op::ServerActorEffectSet>::kPermission;
+        case Op::ServerActorEffectsClear: return OpSpec<Op::ServerActorEffectsClear>::kPermission;
         }
         return 0;
     }
@@ -4811,6 +5495,63 @@ namespace perlin::abi {
         case Op::LocalActorVariableRemove: return Hosts::Client;
         case Op::PostEffectGet: return Hosts::Client;
         case Op::PostEffectAvailable: return Hosts::Client;
+        case Op::ClientPerformanceGet: return Hosts::Client;
+        case Op::MomentsStatus: return Hosts::Client;
+        case Op::MomentsSave: return Hosts::Client;
+        case Op::ServerTickMetricsGet: return Hosts::Server;
+        case Op::ClientFullbrightSet: return Hosts::Client;
+        case Op::ClientLightingGet: return Hosts::Client;
+        case Op::ClientBlockLightingReplace: return Hosts::Client;
+        case Op::ClientLightSampleAt: return Hosts::Client;
+        case Op::ClientPointLightsReplace: return Hosts::Client;
+        case Op::ClientPointLightsGet: return Hosts::Client;
+        case Op::ServerActorSpawn: return Hosts::Server;
+        case Op::ServerActorQuery: return Hosts::Server;
+        case Op::ServerActorGet: return Hosts::Server;
+        case Op::ServerActorPoseSet: return Hosts::Server;
+        case Op::ServerActorAppearanceSet: return Hosts::Server;
+        case Op::ServerActorVitalsSet: return Hosts::Server;
+        case Op::ServerProjectileSpawn: return Hosts::Server;
+        case Op::ServerFallingBlockSpawn: return Hosts::Server;
+        case Op::ServerCrystalSpawn: return Hosts::Server;
+        case Op::ServerActorTypes: return Hosts::Server;
+        case Op::GpuBufferWriteBatch: return Hosts::Client;
+        case Op::GpuResourcesGet: return Hosts::Client;
+        case Op::GpuLayersGet: return Hosts::Client;
+        case Op::GpuProfileEnable: return Hosts::Client;
+        case Op::GpuProfileGet: return Hosts::Client;
+        case Op::ReplayJobCancel: return Hosts::Client;
+        case Op::ReplayJobsGet: return Hosts::Client;
+        case Op::CustomScreenGet: return Hosts::Client;
+        case Op::CustomScreenButtonsReplace: return Hosts::Client;
+        case Op::ServerRegionRead: return Hosts::Server;
+        case Op::ServerBlocksApply: return Hosts::Server;
+        case Op::ServerActorTraitsGet: return Hosts::Server;
+        case Op::ServerActorTraitsSet: return Hosts::Server;
+        case Op::ServerRecipeRegister: return Hosts::Server;
+        case Op::ServerRecipeList: return Hosts::Server;
+        case Op::ServerRecipeRemove: return Hosts::Server;
+        case Op::ServerContentOwned: return Hosts::Server;
+        case Op::RemoteApiGet: return Hosts::Client;
+        case Op::ServerClientApiGet: return Hosts::Server;
+        case Op::TimerSet: return Hosts::Both;
+        case Op::TimerList: return Hosts::Both;
+        case Op::TimerAcknowledge: return Hosts::Both;
+        case Op::TimerCancel: return Hosts::Both;
+        case Op::DataJobSubmit: return Hosts::Both;
+        case Op::DataJobList: return Hosts::Both;
+        case Op::DataJobGet: return Hosts::Both;
+        case Op::DataJobCancel: return Hosts::Both;
+        case Op::DataJobRelease: return Hosts::Both;
+        case Op::ClientRegionSnapshot: return Hosts::Client;
+        case Op::ServerRegionSnapshotFull: return Hosts::Server;
+        case Op::ServerActorNavigate: return Hosts::Server;
+        case Op::ServerActorNavigationGet: return Hosts::Server;
+        case Op::ServerActorHeldItemSet: return Hosts::Server;
+        case Op::ServerActorHeldItemGet: return Hosts::Server;
+        case Op::ServerActorEffectsGet: return Hosts::Server;
+        case Op::ServerActorEffectSet: return Hosts::Server;
+        case Op::ServerActorEffectsClear: return Hosts::Server;
         }
         return Hosts::Both;
     }
@@ -5209,6 +5950,63 @@ namespace perlin::abi {
         case Op::LocalActorVariableRemove: return "LocalActorVariableRemove";
         case Op::PostEffectGet: return "PostEffectGet";
         case Op::PostEffectAvailable: return "PostEffectAvailable";
+        case Op::ClientPerformanceGet: return "ClientPerformanceGet";
+        case Op::MomentsStatus: return "MomentsStatus";
+        case Op::MomentsSave: return "MomentsSave";
+        case Op::ServerTickMetricsGet: return "ServerTickMetricsGet";
+        case Op::ClientFullbrightSet: return "ClientFullbrightSet";
+        case Op::ClientLightingGet: return "ClientLightingGet";
+        case Op::ClientBlockLightingReplace: return "ClientBlockLightingReplace";
+        case Op::ClientLightSampleAt: return "ClientLightSampleAt";
+        case Op::ClientPointLightsReplace: return "ClientPointLightsReplace";
+        case Op::ClientPointLightsGet: return "ClientPointLightsGet";
+        case Op::ServerActorSpawn: return "ServerActorSpawn";
+        case Op::ServerActorQuery: return "ServerActorQuery";
+        case Op::ServerActorGet: return "ServerActorGet";
+        case Op::ServerActorPoseSet: return "ServerActorPoseSet";
+        case Op::ServerActorAppearanceSet: return "ServerActorAppearanceSet";
+        case Op::ServerActorVitalsSet: return "ServerActorVitalsSet";
+        case Op::ServerProjectileSpawn: return "ServerProjectileSpawn";
+        case Op::ServerFallingBlockSpawn: return "ServerFallingBlockSpawn";
+        case Op::ServerCrystalSpawn: return "ServerCrystalSpawn";
+        case Op::ServerActorTypes: return "ServerActorTypes";
+        case Op::GpuBufferWriteBatch: return "GpuBufferWriteBatch";
+        case Op::GpuResourcesGet: return "GpuResourcesGet";
+        case Op::GpuLayersGet: return "GpuLayersGet";
+        case Op::GpuProfileEnable: return "GpuProfileEnable";
+        case Op::GpuProfileGet: return "GpuProfileGet";
+        case Op::ReplayJobCancel: return "ReplayJobCancel";
+        case Op::ReplayJobsGet: return "ReplayJobsGet";
+        case Op::CustomScreenGet: return "CustomScreenGet";
+        case Op::CustomScreenButtonsReplace: return "CustomScreenButtonsReplace";
+        case Op::ServerRegionRead: return "ServerRegionRead";
+        case Op::ServerBlocksApply: return "ServerBlocksApply";
+        case Op::ServerActorTraitsGet: return "ServerActorTraitsGet";
+        case Op::ServerActorTraitsSet: return "ServerActorTraitsSet";
+        case Op::ServerRecipeRegister: return "ServerRecipeRegister";
+        case Op::ServerRecipeList: return "ServerRecipeList";
+        case Op::ServerRecipeRemove: return "ServerRecipeRemove";
+        case Op::ServerContentOwned: return "ServerContentOwned";
+        case Op::RemoteApiGet: return "RemoteApiGet";
+        case Op::ServerClientApiGet: return "ServerClientApiGet";
+        case Op::TimerSet: return "TimerSet";
+        case Op::TimerList: return "TimerList";
+        case Op::TimerAcknowledge: return "TimerAcknowledge";
+        case Op::TimerCancel: return "TimerCancel";
+        case Op::DataJobSubmit: return "DataJobSubmit";
+        case Op::DataJobList: return "DataJobList";
+        case Op::DataJobGet: return "DataJobGet";
+        case Op::DataJobCancel: return "DataJobCancel";
+        case Op::DataJobRelease: return "DataJobRelease";
+        case Op::ClientRegionSnapshot: return "ClientRegionSnapshot";
+        case Op::ServerRegionSnapshotFull: return "ServerRegionSnapshotFull";
+        case Op::ServerActorNavigate: return "ServerActorNavigate";
+        case Op::ServerActorNavigationGet: return "ServerActorNavigationGet";
+        case Op::ServerActorHeldItemSet: return "ServerActorHeldItemSet";
+        case Op::ServerActorHeldItemGet: return "ServerActorHeldItemGet";
+        case Op::ServerActorEffectsGet: return "ServerActorEffectsGet";
+        case Op::ServerActorEffectSet: return "ServerActorEffectSet";
+        case Op::ServerActorEffectsClear: return "ServerActorEffectsClear";
         }
         return "?";
     }
@@ -5693,6 +6491,63 @@ namespace perlin::abi {
         case Op::LocalActorVariableRemove: return "local_actor_variable_remove";
         case Op::PostEffectGet: return "post_effect_get";
         case Op::PostEffectAvailable: return "post_effect_available";
+        case Op::ClientPerformanceGet: return "client_performance_get";
+        case Op::MomentsStatus: return "moments_status";
+        case Op::MomentsSave: return "moments_save";
+        case Op::ServerTickMetricsGet: return "server_tick_metrics_get";
+        case Op::ClientFullbrightSet: return "client_fullbright_set";
+        case Op::ClientLightingGet: return "client_lighting_get";
+        case Op::ClientBlockLightingReplace: return "client_block_lighting_replace";
+        case Op::ClientLightSampleAt: return "client_light_sample_at";
+        case Op::ClientPointLightsReplace: return "client_point_lights_replace";
+        case Op::ClientPointLightsGet: return "client_point_lights_get";
+        case Op::ServerActorSpawn: return "server_actor_spawn";
+        case Op::ServerActorQuery: return "server_actor_query";
+        case Op::ServerActorGet: return "server_actor_get";
+        case Op::ServerActorPoseSet: return "server_actor_pose_set";
+        case Op::ServerActorAppearanceSet: return "server_actor_appearance_set";
+        case Op::ServerActorVitalsSet: return "server_actor_vitals_set";
+        case Op::ServerProjectileSpawn: return "server_projectile_spawn";
+        case Op::ServerFallingBlockSpawn: return "server_falling_block_spawn";
+        case Op::ServerCrystalSpawn: return "server_crystal_spawn";
+        case Op::ServerActorTypes: return "server_actor_types";
+        case Op::GpuBufferWriteBatch: return "gpu_buffer_write_batch";
+        case Op::GpuResourcesGet: return "gpu_resources_get";
+        case Op::GpuLayersGet: return "gpu_layers_get";
+        case Op::GpuProfileEnable: return "gpu_profile_enable";
+        case Op::GpuProfileGet: return "gpu_profile_get";
+        case Op::ReplayJobCancel: return "replay_job_cancel";
+        case Op::ReplayJobsGet: return "replay_jobs_get";
+        case Op::CustomScreenGet: return "custom_screen_get";
+        case Op::CustomScreenButtonsReplace: return "custom_screen_buttons_replace";
+        case Op::ServerRegionRead: return "server_region_read";
+        case Op::ServerBlocksApply: return "server_blocks_apply";
+        case Op::ServerActorTraitsGet: return "server_actor_traits_get";
+        case Op::ServerActorTraitsSet: return "server_actor_traits_set";
+        case Op::ServerRecipeRegister: return "server_recipe_register";
+        case Op::ServerRecipeList: return "server_recipe_list";
+        case Op::ServerRecipeRemove: return "server_recipe_remove";
+        case Op::ServerContentOwned: return "server_content_owned";
+        case Op::RemoteApiGet: return "remote_api_get";
+        case Op::ServerClientApiGet: return "server_client_api_get";
+        case Op::TimerSet: return "timer_set";
+        case Op::TimerList: return "timer_list";
+        case Op::TimerAcknowledge: return "timer_acknowledge";
+        case Op::TimerCancel: return "timer_cancel";
+        case Op::DataJobSubmit: return "data_job_submit";
+        case Op::DataJobList: return "data_job_list";
+        case Op::DataJobGet: return "data_job_get";
+        case Op::DataJobCancel: return "data_job_cancel";
+        case Op::DataJobRelease: return "data_job_release";
+        case Op::ClientRegionSnapshot: return "client_region_snapshot";
+        case Op::ServerRegionSnapshotFull: return "server_region_snapshot_full";
+        case Op::ServerActorNavigate: return "server_actor_navigate";
+        case Op::ServerActorNavigationGet: return "server_actor_navigation_get";
+        case Op::ServerActorHeldItemSet: return "server_actor_held_item_set";
+        case Op::ServerActorHeldItemGet: return "server_actor_held_item_get";
+        case Op::ServerActorEffectsGet: return "server_actor_effects_get";
+        case Op::ServerActorEffectSet: return "server_actor_effect_set";
+        case Op::ServerActorEffectsClear: return "server_actor_effects_clear";
         }
         return {};
     }
@@ -5783,7 +6638,7 @@ namespace perlin::abi {
         return false;
     }
 
-    inline constexpr std::array<Op, 306> kAllOps = {
+    inline constexpr std::array<Op, 363> kAllOps = {
         Op::Log,
         Op::Meta,
         Op::Clock,
@@ -6090,6 +6945,63 @@ namespace perlin::abi {
         Op::LocalActorVariableRemove,
         Op::PostEffectGet,
         Op::PostEffectAvailable,
+        Op::ClientPerformanceGet,
+        Op::MomentsStatus,
+        Op::MomentsSave,
+        Op::ServerTickMetricsGet,
+        Op::ClientFullbrightSet,
+        Op::ClientLightingGet,
+        Op::ClientBlockLightingReplace,
+        Op::ClientLightSampleAt,
+        Op::ClientPointLightsReplace,
+        Op::ClientPointLightsGet,
+        Op::ServerActorSpawn,
+        Op::ServerActorQuery,
+        Op::ServerActorGet,
+        Op::ServerActorPoseSet,
+        Op::ServerActorAppearanceSet,
+        Op::ServerActorVitalsSet,
+        Op::ServerProjectileSpawn,
+        Op::ServerFallingBlockSpawn,
+        Op::ServerCrystalSpawn,
+        Op::ServerActorTypes,
+        Op::GpuBufferWriteBatch,
+        Op::GpuResourcesGet,
+        Op::GpuLayersGet,
+        Op::GpuProfileEnable,
+        Op::GpuProfileGet,
+        Op::ReplayJobCancel,
+        Op::ReplayJobsGet,
+        Op::CustomScreenGet,
+        Op::CustomScreenButtonsReplace,
+        Op::ServerRegionRead,
+        Op::ServerBlocksApply,
+        Op::ServerActorTraitsGet,
+        Op::ServerActorTraitsSet,
+        Op::ServerRecipeRegister,
+        Op::ServerRecipeList,
+        Op::ServerRecipeRemove,
+        Op::ServerContentOwned,
+        Op::RemoteApiGet,
+        Op::ServerClientApiGet,
+        Op::TimerSet,
+        Op::TimerList,
+        Op::TimerAcknowledge,
+        Op::TimerCancel,
+        Op::DataJobSubmit,
+        Op::DataJobList,
+        Op::DataJobGet,
+        Op::DataJobCancel,
+        Op::DataJobRelease,
+        Op::ClientRegionSnapshot,
+        Op::ServerRegionSnapshotFull,
+        Op::ServerActorNavigate,
+        Op::ServerActorNavigationGet,
+        Op::ServerActorHeldItemSet,
+        Op::ServerActorHeldItemGet,
+        Op::ServerActorEffectsGet,
+        Op::ServerActorEffectSet,
+        Op::ServerActorEffectsClear,
     };
     inline constexpr std::array<Event, 80> kAllEvents = {
         Event::Load,
