@@ -1091,4 +1091,34 @@ namespace perlin::api {
     inline ::perlin::Result<void> server_actor_effects_clear(uint64_t entity) {
         return ::perlin::call<::perlin::abi::Op::ServerActorEffectsClear>(::perlin::abi::ServerActorEffectsClearRequest{entity});
     }
+    inline ::perlin::Result<void> async_frames_set(bool enabled) {
+        return ::perlin::call<::perlin::abi::Op::AsyncFramesSet>(::perlin::abi::AsyncFramesSetRequest{enabled});
+    }
+    inline ::perlin::Result<void> async_task_submit(const ::perlin::abi::AsyncWork& request) {
+        return ::perlin::call<::perlin::abi::Op::AsyncTaskSubmit>(request);
+    }
+    inline ::perlin::Result<void> async_task_cancel(uint32_t id) {
+        return ::perlin::call<::perlin::abi::Op::AsyncTaskCancel>(::perlin::abi::AsyncTaskCancelRequest{id});
+    }
+    inline ::perlin::Result<void> terrain_materials_set(std::vector<::perlin::abi::TerrainMaterial> rules) {
+        return ::perlin::call<::perlin::abi::Op::TerrainMaterialsSet>(::perlin::abi::TerrainMaterialsSetRequest{std::move(rules)});
+    }
+    inline ::perlin::Result<void> client_movement_tune(const ::perlin::abi::MovementTuning& request) {
+        return ::perlin::call<::perlin::abi::Op::ClientMovementTune>(request);
+    }
+    inline ::perlin::Result<void> widget_patches_set(std::vector<::perlin::abi::WidgetPatch> patches) {
+        return ::perlin::call<::perlin::abi::Op::WidgetPatchesSet>(::perlin::abi::WidgetPatchesSetRequest{std::move(patches)});
+    }
+    inline ::perlin::Result<::perlin::abi::MachineState> machine_read(const ::perlin::abi::MachinePosition& request) {
+        return ::perlin::call<::perlin::abi::Op::MachineRead>(request);
+    }
+    inline ::perlin::Result<void> machine_write(::perlin::abi::MachinePosition position, std::string data, int32_t slot, ::perlin::abi::ServerItem item) {
+        return ::perlin::call<::perlin::abi::Op::MachineWrite>(::perlin::abi::MachineWriteRequest{std::move(position), std::move(data), slot, std::move(item)});
+    }
+    inline ::perlin::Result<void> chunk_feature_register(const ::perlin::abi::ChunkFeature& request) {
+        return ::perlin::call<::perlin::abi::Op::ChunkFeatureRegister>(request);
+    }
+    inline ::perlin::Result<::perlin::abi::Dimension> content_dimension_register(const ::perlin::abi::ContentDimension& request) {
+        return ::perlin::call<::perlin::abi::Op::ContentDimensionRegister>(request);
+    }
 }

@@ -276,6 +276,12 @@ namespace perlin::abi::host {
         virtual Result<void> OpDataJobCancel(Ctx&, const DataJobCancelRequest&) { return std::unexpected(Status::Unavailable); }
         virtual Result<void> OpDataJobRelease(Ctx&, const DataJobReleaseRequest&) { return std::unexpected(Status::Unavailable); }
         virtual Result<WorldVolumeSnapshot> OpClientRegionSnapshot(Ctx&, const ServerRegionSpec&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpAsyncFramesSet(Ctx&, const AsyncFramesSetRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpAsyncTaskSubmit(Ctx&, const AsyncWork&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpAsyncTaskCancel(Ctx&, const AsyncTaskCancelRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpTerrainMaterialsSet(Ctx&, const TerrainMaterialsSetRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpClientMovementTune(Ctx&, const MovementTuning&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpWidgetPatchesSet(Ctx&, const WidgetPatchesSetRequest&) { return std::unexpected(Status::Unavailable); }
 
         void Bind(OpTable<Ctx>& table) {
             table.template Handle<Op::Log>([this](Ctx& c, const LogRequest& r) { return OpLog(c, r); });
@@ -548,6 +554,12 @@ namespace perlin::abi::host {
             table.template Handle<Op::DataJobCancel>([this](Ctx& c, const DataJobCancelRequest& r) { return OpDataJobCancel(c, r); });
             table.template Handle<Op::DataJobRelease>([this](Ctx& c, const DataJobReleaseRequest& r) { return OpDataJobRelease(c, r); });
             table.template Handle<Op::ClientRegionSnapshot>([this](Ctx& c, const ServerRegionSpec& r) { return OpClientRegionSnapshot(c, r); });
+            table.template Handle<Op::AsyncFramesSet>([this](Ctx& c, const AsyncFramesSetRequest& r) { return OpAsyncFramesSet(c, r); });
+            table.template Handle<Op::AsyncTaskSubmit>([this](Ctx& c, const AsyncWork& r) { return OpAsyncTaskSubmit(c, r); });
+            table.template Handle<Op::AsyncTaskCancel>([this](Ctx& c, const AsyncTaskCancelRequest& r) { return OpAsyncTaskCancel(c, r); });
+            table.template Handle<Op::TerrainMaterialsSet>([this](Ctx& c, const TerrainMaterialsSetRequest& r) { return OpTerrainMaterialsSet(c, r); });
+            table.template Handle<Op::ClientMovementTune>([this](Ctx& c, const MovementTuning& r) { return OpClientMovementTune(c, r); });
+            table.template Handle<Op::WidgetPatchesSet>([this](Ctx& c, const WidgetPatchesSetRequest& r) { return OpWidgetPatchesSet(c, r); });
         }
     };
 }

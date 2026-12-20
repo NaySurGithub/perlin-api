@@ -9,9 +9,9 @@
 #include "perlin/meta.hpp"
 
 namespace perlin::abi {
-    inline constexpr uint32_t kSchemaVersion = 9;
+    inline constexpr uint32_t kSchemaVersion = 10;
     inline constexpr uint32_t kApiVersion = 1;
-    inline constexpr uint32_t kApiRevision = 9;
+    inline constexpr uint32_t kApiRevision = 10;
     inline constexpr uint32_t kApiOldestRevision = 1;
     inline constexpr int32_t kNeedMoreBase = 16;
     inline constexpr uint32_t kEventCancel = 1;
@@ -35,6 +35,7 @@ namespace perlin::abi {
     inline constexpr uint32_t kGpuMaxStreamBytes = 8388608;
     inline constexpr uint32_t kGpuMaxUniformBytes = 4096;
     inline constexpr uint32_t kGpuTextureSlots = 48;
+    inline constexpr uint32_t kGpuWorldDepth = 0xFFFFFFFEu;
 
     enum class Status : int32_t {
         Ok = 0,
@@ -139,6 +140,7 @@ namespace perlin::abi {
         Overworld = 0,
         Nether = 1,
         End = 2,
+        Custom = 3,
     };
 
     enum class Difficulty : int32_t {
@@ -3506,6 +3508,110 @@ namespace perlin::abi {
 
     struct ResourceLayerFilesResponse {
         std::vector<std::string> files;
+    };
+
+    struct AsyncFramesSetRequest {
+        bool enabled{};
+    };
+
+    struct AsyncWork {
+        uint32_t id{};
+        std::vector<uint8_t> input;
+    };
+
+    struct AsyncTaskCancelRequest {
+        uint32_t id{};
+    };
+
+    struct TerrainMaterial {
+        std::string match;
+        float opacity = 1.0f;
+        bool fullbright = false;
+    };
+
+    struct TerrainMaterialsSetRequest {
+        std::vector<TerrainMaterial> rules;
+    };
+
+    struct MovementTuning {
+        bool enabled = false;
+        float gravity = 1.0f;
+        float jump = 1.0f;
+        float speed = 1.0f;
+        bool noClip = false;
+    };
+
+    struct WidgetPatch {
+        std::string theme;
+        std::string id;
+        bool hidden = false;
+        float dx = 0.0f;
+        float dy = 0.0f;
+        std::string text;
+    };
+
+    struct WidgetPatchesSetRequest {
+        std::vector<WidgetPatch> patches;
+    };
+
+    struct MachinePosition {
+        Dimension dimension{};
+        int32_t x{};
+        int32_t y{};
+        int32_t z{};
+    };
+
+    struct MachineState {
+        std::string block;
+        std::string data;
+        std::vector<ServerItem> slots;
+    };
+
+    struct MachineWriteRequest {
+        MachinePosition position;
+        std::string data;
+        int32_t slot{};
+        ServerItem item;
+    };
+
+    struct FeatureBlock {
+        BlockCoord offset;
+        std::string block;
+    };
+
+    struct ChunkFeature {
+        std::string id;
+        Dimension dimension{};
+        int32_t minY{};
+        int32_t maxY{};
+        uint32_t attempts{};
+        float chance = 1.0f;
+        std::string replace;
+        std::vector<FeatureBlock> blocks;
+    };
+
+    struct EventItemUse {
+        uint64_t player{};
+        ServerItem item;
+        bool offhand{};
+        bool onBlock{};
+        MachinePosition position;
+        int32_t face{};
+    };
+
+    struct DimensionLayer {
+        std::string block;
+        uint32_t height{};
+    };
+
+    struct ContentDimension {
+        std::string id;
+        std::vector<DimensionLayer> layers;
+    };
+
+    struct EventContentActors {
+        uint64_t tick{};
+        std::vector<ServerEntity> actors;
     };
 
     struct PluginService {

@@ -1,7 +1,7 @@
 #ifndef PERLIN_ABI_TABLE_H
 #define PERLIN_ABI_TABLE_H
 
-#define PERLIN_ABI_VERSION 9
+#define PERLIN_ABI_VERSION 10
 
 #define PERLIN_ABI_OPS(X) \
     X(Log, 0x0001, LogRequest, Nothing, None, Both) \
@@ -366,7 +366,17 @@
     X(ServerActorHeldItemGet, 0x8633, ServerActorHeldItemGetRequest, ServerActorHeldItemGetResponse, None, Server) \
     X(ServerActorEffectsGet, 0x8634, ServerActorEffectsGetRequest, ServerActorEffectsGetResponse, None, Server) \
     X(ServerActorEffectSet, 0x8635, ServerActorEffectSetRequest, Nothing, World, Server) \
-    X(ServerActorEffectsClear, 0x8636, ServerActorEffectsClearRequest, Nothing, World, Server)
+    X(ServerActorEffectsClear, 0x8636, ServerActorEffectsClearRequest, Nothing, World, Server) \
+    X(AsyncFramesSet, 0x9100, AsyncFramesSetRequest, Nothing, None, Client) \
+    X(AsyncTaskSubmit, 0x9101, AsyncWork, Nothing, None, Client) \
+    X(AsyncTaskCancel, 0x9102, AsyncTaskCancelRequest, Nothing, None, Client) \
+    X(TerrainMaterialsSet, 0x9200, TerrainMaterialsSetRequest, Nothing, None, Client) \
+    X(ClientMovementTune, 0x9201, MovementTuning, Nothing, Control, Client) \
+    X(WidgetPatchesSet, 0x9202, WidgetPatchesSetRequest, Nothing, Control, Client) \
+    X(MachineRead, 0x9300, MachinePosition, MachineState, World, Server) \
+    X(MachineWrite, 0x9301, MachineWriteRequest, Nothing, World, Server) \
+    X(ChunkFeatureRegister, 0x9302, ChunkFeature, Nothing, World, Server) \
+    X(ContentDimensionRegister, 0x9303, ContentDimension, Dimension, World, Server)
 
 #define PERLIN_ABI_EVENTS(X) \
     X(Load, 1, EventNothing, Both, Internal) \
@@ -448,6 +458,11 @@
     X(ChunkGenerated, 77, EventChunkGenerated, Server, Method) \
     X(ModChannel, 78, EventModChannel, Both, Method) \
     X(ContentAnnounced, 79, EventContentAnnounced, Client, Method) \
-    X(ScreenReplaceFrame, 80, EventScreenReplace, Client, Method)
+    X(ScreenReplaceFrame, 80, EventScreenReplace, Client, Method) \
+    X(BeforeHandTick, 110, EventTick, Client, Method) \
+    X(AfterHandTick, 111, EventTick, Client, Method) \
+    X(AsyncTask, 116, AsyncWork, Client, Method) \
+    X(ItemUse, 117, EventItemUse, Server, Method) \
+    X(ContentActors, 118, EventContentActors, Server, Method)
 
 #endif

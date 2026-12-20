@@ -1,19 +1,14 @@
 # Content mods
 
-Revision 3 lets a mod add content the way Alex's Mobs or Biomes O' Plenty do on Java: new animals and monsters, items,
-blocks and biomes. It takes two mods with the same content, one on each side:
+See the [revision 10 guide](REVISION10.md) for registration, persistence and working examples.
 
-* **The server mod** (`"target": ["server"]`) registers the content with the `Content*Register` operations. The server
-  simulates it: a content entity moves, fights, drops loot and spawns like the vanilla entity it is based on, with the
-  overrides it sets; a content block is stored and simulated as its base block with its own hardness, light and drops; a
-  content biome takes a share of the area of the biomes it replaces, with its own surface blocks and spawns; a content
-  item is sent to every client as a data-driven item.
-* **The client mod** (`"target": ["client"]`) draws it: models and textures for the entities (`EntityMesh`,
-  `EntityRenderOverride`), the blocks (`BlockRemapSet` plus packs, `PackRegister`), colours for the biomes. It learns what
-  the server has from `ContentList` once `ContentAnnounced` is raised.
+The server plugin registers content during startup. Perlite advertises namespaced items and blocks in the login registries.
+Entities use a vanilla body with configurable behavior. Custom biomes can replace part of a base biome and supply
+their own surface blocks and spawns.
 
-Clients without the client mod still play: they see each content entity as its `clientBase` (or its base), each block as
-its base block and each biome as its base biome.
+The client plugin receives `ContentAnnounced` and queries `ContentList`. It can supply models and textures through
+`EntityMesh`, `EntityRenderOverride`, `BlockRemapSet` and `PackRegister`. Clients without these assets may lack
+item or block textures. Entities use their `clientBase` or base appearance and biomes use their base biome.
 
 The two halves talk over a mod channel on the game connection: `ModChannelSend` with a namespaced channel, received as
 the `ModChannel` event on the other side (the server names the player). Use it for anything the content needs beyond

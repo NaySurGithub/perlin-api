@@ -382,6 +382,16 @@ int main() {
         const auto d = r.read<abi::BlockRemapData>();
         CHECK(r.Ok() && d.id == "xray" && d.onlyListed && d.fullbright && d.rules.size() == 2 &&
               d.rules[0].to == "*");
+        CHECK(blocks::xray_opacity(0.25f));
+        CHECK(calls.back().op == Op::TerrainMaterialsSet);
+        abi::Reader materials(calls.back().in.data(), calls.back().in.size());
+        const auto rules = materials.read<abi::TerrainMaterialsSetRequest>().rules;
+        CHECK(materials.Ok() && rules.size() == blocks::kOres.size() + 1 && rules.front().fullbright &&
+              rules.back().match == "*" && rules.back().opacity == 0.25f);
+        CHECK(blocks::clear_materials());
+        const auto arm = anim::crossfade(anim::rotate("arm", 170, 0, 0),
+                                         anim::rotate("arm", -170, 0, 90), 0.5f);
+        CHECK(arm.rx == 180 && arm.rz == 45);
         auto freelook = camera::freelook_toggle(5.0f);
         freelook.hold(true);
         freelook.tick();

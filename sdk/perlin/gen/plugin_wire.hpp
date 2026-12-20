@@ -305,4 +305,24 @@ template <class T> void wire_events(T& self, Context& ctx) {
         ctx.on<event::ScreenReplaceFrame>([&self](const typename event::ScreenReplaceFrame::Payload& p) { return self.onScreenReplaceFrame(p); });
     else if constexpr (requires(T& t) { t.onScreenReplaceFrame(); })
         ctx.on<event::ScreenReplaceFrame>([&self]() { return self.onScreenReplaceFrame(); });
+    if constexpr (requires(T& t, const typename event::BeforeHandTick::Payload& p) { t.onBeforeHandTick(p); })
+        ctx.on<event::BeforeHandTick>([&self](const typename event::BeforeHandTick::Payload& p) { return self.onBeforeHandTick(p); });
+    else if constexpr (requires(T& t) { t.onBeforeHandTick(); })
+        ctx.on<event::BeforeHandTick>([&self]() { return self.onBeforeHandTick(); });
+    if constexpr (requires(T& t, const typename event::AfterHandTick::Payload& p) { t.onAfterHandTick(p); })
+        ctx.on<event::AfterHandTick>([&self](const typename event::AfterHandTick::Payload& p) { return self.onAfterHandTick(p); });
+    else if constexpr (requires(T& t) { t.onAfterHandTick(); })
+        ctx.on<event::AfterHandTick>([&self]() { return self.onAfterHandTick(); });
+    if constexpr (requires(T& t, const typename event::AsyncTask::Payload& p) { t.onAsyncTask(p); })
+        ctx.on<event::AsyncTask>([&self](const typename event::AsyncTask::Payload& p) { return self.onAsyncTask(p); });
+    else if constexpr (requires(T& t) { t.onAsyncTask(); })
+        ctx.on<event::AsyncTask>([&self]() { return self.onAsyncTask(); });
+    if constexpr (requires(T& t, const typename event::ItemUse::Payload& p) { t.onItemUse(p); })
+        ctx.on<event::ItemUse>([&self](const typename event::ItemUse::Payload& p) { return self.onItemUse(p); });
+    else if constexpr (requires(T& t) { t.onItemUse(); })
+        ctx.on<event::ItemUse>([&self]() { return self.onItemUse(); });
+    if constexpr (requires(T& t, const typename event::ContentActors::Payload& p) { t.onContentActors(p); })
+        ctx.on<event::ContentActors>([&self](const typename event::ContentActors::Payload& p) { return self.onContentActors(p); });
+    else if constexpr (requires(T& t) { t.onContentActors(); })
+        ctx.on<event::ContentActors>([&self]() { return self.onContentActors(); });
 }

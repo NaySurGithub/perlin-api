@@ -370,6 +370,16 @@ namespace perlin::abi {
         ServerActorEffectsGet = 0x8634,
         ServerActorEffectSet = 0x8635,
         ServerActorEffectsClear = 0x8636,
+        AsyncFramesSet = 0x9100,
+        AsyncTaskSubmit = 0x9101,
+        AsyncTaskCancel = 0x9102,
+        TerrainMaterialsSet = 0x9200,
+        ClientMovementTune = 0x9201,
+        WidgetPatchesSet = 0x9202,
+        MachineRead = 0x9300,
+        MachineWrite = 0x9301,
+        ChunkFeatureRegister = 0x9302,
+        ContentDimensionRegister = 0x9303,
     };
 
     enum class Event : uint32_t {
@@ -453,13 +463,18 @@ namespace perlin::abi {
         ModChannel = 78,
         ContentAnnounced = 79,
         ScreenReplaceFrame = 80,
+        BeforeHandTick = 110,
+        AfterHandTick = 111,
+        AsyncTask = 116,
+        ItemUse = 117,
+        ContentActors = 118,
     };
 
     enum class Hosts : uint8_t { Client = 1, Server = 2, Both = 3 };
     struct Raw {};
     using Nothing = EventNothing;
 
-    inline constexpr uint32_t kEventCount = 81;
+    inline constexpr uint32_t kEventCount = 119;
     inline constexpr uint32_t kSubscriptionWords = (kEventCount + 31) / 32;
 
     template <Op O> struct OpSpec;
@@ -4093,6 +4108,106 @@ namespace perlin::abi {
         static constexpr std::string_view kName = "ServerActorEffectsClear";
         static constexpr std::string_view kCategory = "entity";
     };
+    template <> struct OpSpec<Op::AsyncFramesSet> {
+        using Request = AsyncFramesSetRequest;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 10;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "AsyncFramesSet";
+        static constexpr std::string_view kCategory = "mods";
+    };
+    template <> struct OpSpec<Op::AsyncTaskSubmit> {
+        using Request = AsyncWork;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 10;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "AsyncTaskSubmit";
+        static constexpr std::string_view kCategory = "mods";
+    };
+    template <> struct OpSpec<Op::AsyncTaskCancel> {
+        using Request = AsyncTaskCancelRequest;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 10;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "AsyncTaskCancel";
+        static constexpr std::string_view kCategory = "mods";
+    };
+    template <> struct OpSpec<Op::TerrainMaterialsSet> {
+        using Request = TerrainMaterialsSetRequest;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = 0u;
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 10;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "TerrainMaterialsSet";
+        static constexpr std::string_view kCategory = "render";
+    };
+    template <> struct OpSpec<Op::ClientMovementTune> {
+        using Request = MovementTuning;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::Control);
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 10;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ClientMovementTune";
+        static constexpr std::string_view kCategory = "player";
+    };
+    template <> struct OpSpec<Op::WidgetPatchesSet> {
+        using Request = WidgetPatchesSetRequest;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::Control);
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr uint32_t kSince = 10;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "WidgetPatchesSet";
+        static constexpr std::string_view kCategory = "ui";
+    };
+    template <> struct OpSpec<Op::MachineRead> {
+        using Request = MachinePosition;
+        using Response = MachineState;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::World);
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 10;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "MachineRead";
+        static constexpr std::string_view kCategory = "content";
+    };
+    template <> struct OpSpec<Op::MachineWrite> {
+        using Request = MachineWriteRequest;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::World);
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 10;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "MachineWrite";
+        static constexpr std::string_view kCategory = "content";
+    };
+    template <> struct OpSpec<Op::ChunkFeatureRegister> {
+        using Request = ChunkFeature;
+        using Response = Nothing;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::World);
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 10;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ChunkFeatureRegister";
+        static constexpr std::string_view kCategory = "world";
+    };
+    template <> struct OpSpec<Op::ContentDimensionRegister> {
+        using Request = ContentDimension;
+        using Response = Dimension;
+        static constexpr uint32_t kPermission = static_cast<uint32_t>(Permission::World);
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr uint32_t kSince = 10;
+        static constexpr bool kHot = false;
+        static constexpr std::string_view kName = "ContentDimensionRegister";
+        static constexpr std::string_view kCategory = "world";
+    };
 
     template <Event E> struct EventSpec;
     template <> struct EventSpec<Event::Load> {
@@ -4815,6 +4930,51 @@ namespace perlin::abi {
         static constexpr uint32_t kSince = 4;
         static constexpr std::string_view kName = "ScreenReplaceFrame";
     };
+    template <> struct EventSpec<Event::BeforeHandTick> {
+        using Payload = EventTick;
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr bool kMethod = true;
+        static constexpr bool kCancellable = false;
+        static constexpr bool kHot = true;
+        static constexpr uint32_t kSince = 10;
+        static constexpr std::string_view kName = "BeforeHandTick";
+    };
+    template <> struct EventSpec<Event::AfterHandTick> {
+        using Payload = EventTick;
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr bool kMethod = true;
+        static constexpr bool kCancellable = false;
+        static constexpr bool kHot = true;
+        static constexpr uint32_t kSince = 10;
+        static constexpr std::string_view kName = "AfterHandTick";
+    };
+    template <> struct EventSpec<Event::AsyncTask> {
+        using Payload = AsyncWork;
+        static constexpr Hosts kHosts = Hosts::Client;
+        static constexpr bool kMethod = true;
+        static constexpr bool kCancellable = false;
+        static constexpr bool kHot = false;
+        static constexpr uint32_t kSince = 10;
+        static constexpr std::string_view kName = "AsyncTask";
+    };
+    template <> struct EventSpec<Event::ItemUse> {
+        using Payload = EventItemUse;
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr bool kMethod = true;
+        static constexpr bool kCancellable = true;
+        static constexpr bool kHot = false;
+        static constexpr uint32_t kSince = 10;
+        static constexpr std::string_view kName = "ItemUse";
+    };
+    template <> struct EventSpec<Event::ContentActors> {
+        using Payload = EventContentActors;
+        static constexpr Hosts kHosts = Hosts::Server;
+        static constexpr bool kMethod = true;
+        static constexpr bool kCancellable = false;
+        static constexpr bool kHot = false;
+        static constexpr uint32_t kSince = 10;
+        static constexpr std::string_view kName = "ContentActors";
+    };
 
     template <Event E> using payload_t = typename EventSpec<E>::Payload;
 
@@ -5183,6 +5343,16 @@ namespace perlin::abi {
         case Op::ServerActorEffectsGet: return OpSpec<Op::ServerActorEffectsGet>::kPermission;
         case Op::ServerActorEffectSet: return OpSpec<Op::ServerActorEffectSet>::kPermission;
         case Op::ServerActorEffectsClear: return OpSpec<Op::ServerActorEffectsClear>::kPermission;
+        case Op::AsyncFramesSet: return OpSpec<Op::AsyncFramesSet>::kPermission;
+        case Op::AsyncTaskSubmit: return OpSpec<Op::AsyncTaskSubmit>::kPermission;
+        case Op::AsyncTaskCancel: return OpSpec<Op::AsyncTaskCancel>::kPermission;
+        case Op::TerrainMaterialsSet: return OpSpec<Op::TerrainMaterialsSet>::kPermission;
+        case Op::ClientMovementTune: return OpSpec<Op::ClientMovementTune>::kPermission;
+        case Op::WidgetPatchesSet: return OpSpec<Op::WidgetPatchesSet>::kPermission;
+        case Op::MachineRead: return OpSpec<Op::MachineRead>::kPermission;
+        case Op::MachineWrite: return OpSpec<Op::MachineWrite>::kPermission;
+        case Op::ChunkFeatureRegister: return OpSpec<Op::ChunkFeatureRegister>::kPermission;
+        case Op::ContentDimensionRegister: return OpSpec<Op::ContentDimensionRegister>::kPermission;
         }
         return 0;
     }
@@ -5552,6 +5722,16 @@ namespace perlin::abi {
         case Op::ServerActorEffectsGet: return Hosts::Server;
         case Op::ServerActorEffectSet: return Hosts::Server;
         case Op::ServerActorEffectsClear: return Hosts::Server;
+        case Op::AsyncFramesSet: return Hosts::Client;
+        case Op::AsyncTaskSubmit: return Hosts::Client;
+        case Op::AsyncTaskCancel: return Hosts::Client;
+        case Op::TerrainMaterialsSet: return Hosts::Client;
+        case Op::ClientMovementTune: return Hosts::Client;
+        case Op::WidgetPatchesSet: return Hosts::Client;
+        case Op::MachineRead: return Hosts::Server;
+        case Op::MachineWrite: return Hosts::Server;
+        case Op::ChunkFeatureRegister: return Hosts::Server;
+        case Op::ContentDimensionRegister: return Hosts::Server;
         }
         return Hosts::Both;
     }
@@ -5638,6 +5818,11 @@ namespace perlin::abi {
         case Event::ModChannel: return Hosts::Both;
         case Event::ContentAnnounced: return Hosts::Client;
         case Event::ScreenReplaceFrame: return Hosts::Client;
+        case Event::BeforeHandTick: return Hosts::Client;
+        case Event::AfterHandTick: return Hosts::Client;
+        case Event::AsyncTask: return Hosts::Client;
+        case Event::ItemUse: return Hosts::Server;
+        case Event::ContentActors: return Hosts::Server;
         }
         return Hosts::Both;
     }
@@ -6007,6 +6192,16 @@ namespace perlin::abi {
         case Op::ServerActorEffectsGet: return "ServerActorEffectsGet";
         case Op::ServerActorEffectSet: return "ServerActorEffectSet";
         case Op::ServerActorEffectsClear: return "ServerActorEffectsClear";
+        case Op::AsyncFramesSet: return "AsyncFramesSet";
+        case Op::AsyncTaskSubmit: return "AsyncTaskSubmit";
+        case Op::AsyncTaskCancel: return "AsyncTaskCancel";
+        case Op::TerrainMaterialsSet: return "TerrainMaterialsSet";
+        case Op::ClientMovementTune: return "ClientMovementTune";
+        case Op::WidgetPatchesSet: return "WidgetPatchesSet";
+        case Op::MachineRead: return "MachineRead";
+        case Op::MachineWrite: return "MachineWrite";
+        case Op::ChunkFeatureRegister: return "ChunkFeatureRegister";
+        case Op::ContentDimensionRegister: return "ContentDimensionRegister";
         }
         return "?";
     }
@@ -6093,6 +6288,11 @@ namespace perlin::abi {
         case Event::ModChannel: return "ModChannel";
         case Event::ContentAnnounced: return "ContentAnnounced";
         case Event::ScreenReplaceFrame: return "ScreenReplaceFrame";
+        case Event::BeforeHandTick: return "BeforeHandTick";
+        case Event::AfterHandTick: return "AfterHandTick";
+        case Event::AsyncTask: return "AsyncTask";
+        case Event::ItemUse: return "ItemUse";
+        case Event::ContentActors: return "ContentActors";
         }
         return "?";
     }
@@ -6179,6 +6379,11 @@ namespace perlin::abi {
         case Event::ModChannel: return "mod_channel";
         case Event::ContentAnnounced: return "content_announced";
         case Event::ScreenReplaceFrame: return "screen_replace_frame";
+        case Event::BeforeHandTick: return "before_hand_tick";
+        case Event::AfterHandTick: return "after_hand_tick";
+        case Event::AsyncTask: return "async_task";
+        case Event::ItemUse: return "item_use";
+        case Event::ContentActors: return "content_actors";
         }
         return {};
     }
@@ -6548,6 +6753,16 @@ namespace perlin::abi {
         case Op::ServerActorEffectsGet: return "server_actor_effects_get";
         case Op::ServerActorEffectSet: return "server_actor_effect_set";
         case Op::ServerActorEffectsClear: return "server_actor_effects_clear";
+        case Op::AsyncFramesSet: return "async_frames_set";
+        case Op::AsyncTaskSubmit: return "async_task_submit";
+        case Op::AsyncTaskCancel: return "async_task_cancel";
+        case Op::TerrainMaterialsSet: return "terrain_materials_set";
+        case Op::ClientMovementTune: return "client_movement_tune";
+        case Op::WidgetPatchesSet: return "widget_patches_set";
+        case Op::MachineRead: return "machine_read";
+        case Op::MachineWrite: return "machine_write";
+        case Op::ChunkFeatureRegister: return "chunk_feature_register";
+        case Op::ContentDimensionRegister: return "content_dimension_register";
         }
         return {};
     }
@@ -6634,11 +6849,16 @@ namespace perlin::abi {
         case Event::ModChannel: return false;
         case Event::ContentAnnounced: return false;
         case Event::ScreenReplaceFrame: return true;
+        case Event::BeforeHandTick: return false;
+        case Event::AfterHandTick: return false;
+        case Event::AsyncTask: return false;
+        case Event::ItemUse: return true;
+        case Event::ContentActors: return false;
         }
         return false;
     }
 
-    inline constexpr std::array<Op, 363> kAllOps = {
+    inline constexpr std::array<Op, 373> kAllOps = {
         Op::Log,
         Op::Meta,
         Op::Clock,
@@ -7002,8 +7222,18 @@ namespace perlin::abi {
         Op::ServerActorEffectsGet,
         Op::ServerActorEffectSet,
         Op::ServerActorEffectsClear,
+        Op::AsyncFramesSet,
+        Op::AsyncTaskSubmit,
+        Op::AsyncTaskCancel,
+        Op::TerrainMaterialsSet,
+        Op::ClientMovementTune,
+        Op::WidgetPatchesSet,
+        Op::MachineRead,
+        Op::MachineWrite,
+        Op::ChunkFeatureRegister,
+        Op::ContentDimensionRegister,
     };
-    inline constexpr std::array<Event, 80> kAllEvents = {
+    inline constexpr std::array<Event, 85> kAllEvents = {
         Event::Load,
         Event::Unload,
         Event::Tick,
@@ -7084,5 +7314,10 @@ namespace perlin::abi {
         Event::ModChannel,
         Event::ContentAnnounced,
         Event::ScreenReplaceFrame,
+        Event::BeforeHandTick,
+        Event::AfterHandTick,
+        Event::AsyncTask,
+        Event::ItemUse,
+        Event::ContentActors,
     };
 }

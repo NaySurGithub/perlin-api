@@ -111,4 +111,4 @@ Fonts are data. Bake a glyph atlas (for example with `stb_truetype` at build tim
 * Draw into `Screen`-format targets with pipelines whose colour format is `Screen`. A screen-sized texture with that format follows the window format automatically, including pipelines.
 * Plugin work happens on the render thread within the frame; heavy compute or huge passes make the game slower, like any GPU work.
 * Unlike the rest of the API, this one has no software fallback: with `info().available == false` do nothing.
-* The 3D world is not exposed (no depth buffer or camera matrices from the game); the permission is for UI, post effects and your own rendering.
+* Revision 10 exposes [read-only world depth](presentation.md#world-depth) in UnderHud layers. The renderer retains ownership of the world attachments.

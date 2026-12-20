@@ -67,6 +67,19 @@ namespace perlin::blocks {
         return xray(std::span<const std::string_view>(show.begin(), show.size()), fullbright, keep_liquids, id);
     }
 
+    inline Result<void> xray_opacity(float opacity, std::span<const std::string_view> show = kOres) {
+        std::vector<abi::TerrainMaterial> rules;
+        rules.reserve(show.size() + 1);
+        for (const auto name : show)
+            rules.push_back({std::string(name), 1.0f, true});
+        rules.push_back({"*", opacity, false});
+        return api::terrain_materials_set(std::move(rules));
+    }
+
+    inline Result<void> clear_materials() {
+        return api::terrain_materials_set({});
+    }
+
     inline Result<void> xray_default() {
         return xray(std::span<const std::string_view>(kOres));
     }

@@ -1,0 +1,6 @@
+# A plugin opts in to running its normal Frame callback on the worker without blocking the renderer.
+op AsyncFramesSet = 0x9100 @since(10) @hosts(client) @category(mods) (enabled: bool) @doc("Run Frame without waiting on the rendering thread. Snapshot reads and retained UI/gfx submissions only. Missed frames accumulate dt.");
+struct AsyncWork @since(10) { id: u32; input: bytes; }
+op AsyncTaskSubmit = 0x9101 @since(10) @hosts(client) @category(mods) AsyncWork @doc("Queue an AsyncTask callback for arbitrary guest computation. Up to 16 queued tasks per plugin, nonzero unique queued ID, 64 KiB input each.");
+op AsyncTaskCancel = 0x9102 @since(10) @hosts(client) @category(mods) (id: u32) @doc("Remove a queued AsyncTask before it starts.");
+event AsyncTask = 116 @since(10) @hosts(client) @category(mods) AsyncWork @doc("Deferred guest work on the plugin worker, serialized with other callbacks. Same host restrictions as asynchronous Frame.");
