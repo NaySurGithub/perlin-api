@@ -1,4 +1,4 @@
-# Perlin mod API reference (schema v9)
+# Perlin mod API reference (schema v10)
 
 Generated from `api/*.papi` by `codegen/generate.py`. Edit the schema, not this file.
 
@@ -389,6 +389,16 @@ Generated from `api/*.papi` by `codegen/generate.py`. Edit the schema, not this 
 | 0x8634 | ServerActorEffectsGet | `perlin_server_actor_effects_get` | [ServerActorEffectsGetRequest](#serveractoreffectsgetrequest) | [ServerActorEffectsGetResponse](#serveractoreffectsgetresponse) | server | - | `@since(9)` `@category(entity)` |
 | 0x8635 | ServerActorEffectSet | `perlin_server_actor_effect_set` | [ServerActorEffectSetRequest](#serveractoreffectsetrequest) | - | server | World | Set native simulated regeneration, poison or wither on a living mob; zero ticks removes. Does not introduce unsupported effect mechanics `@since(9)` `@category(entity)` |
 | 0x8636 | ServerActorEffectsClear | `perlin_server_actor_effects_clear` | [ServerActorEffectsClearRequest](#serveractoreffectsclearrequest) | - | server | World | `@since(9)` `@category(entity)` |
+| 0x9100 | AsyncFramesSet | `perlin_async_frames_set` | [AsyncFramesSetRequest](#asyncframessetrequest) | - | client | - | Run Frame without waiting on the rendering thread. Snapshot reads and retained UI/gfx submissions only. Missed frames accumulate dt. `@since(10)` `@category(mods)` |
+| 0x9101 | AsyncTaskSubmit | `perlin_async_task_submit` | [AsyncWork](#asyncwork) | - | client | - | Queue an AsyncTask callback for arbitrary guest computation. Up to 16 queued tasks per plugin, nonzero unique queued ID, 64 KiB input each. `@since(10)` `@category(mods)` |
+| 0x9102 | AsyncTaskCancel | `perlin_async_task_cancel` | [AsyncTaskCancelRequest](#asynctaskcancelrequest) | - | client | - | Remove a queued AsyncTask before it starts. `@since(10)` `@category(mods)` |
+| 0x9200 | TerrainMaterialsSet | `perlin_terrain_materials_set` | [TerrainMaterialsSetRequest](#terrainmaterialssetrequest) | - | client | - | First match wins. Replace own material rules; empty clears. Opacity in [0,1] applies to chunk geometry after remapping. Triggers remeshing. `@since(10)` `@category(render)` |
+| 0x9201 | ClientMovementTune | `perlin_client_movement_tune` | [MovementTuning](#movementtuning) | - | client | Control | Bedrock local prediction only. Ground gravity, jump and movement multipliers 0..4; disabled removes override. Servers can correct movement. `@since(10)` `@category(player)` |
+| 0x9202 | WidgetPatchesSet | `perlin_widget_patches_set` | [WidgetPatchesSetRequest](#widgetpatchessetrequest) | - | client | Control | Replace own document and overlay widget patches. Target scene IDs. Empty clears. `@since(10)` `@category(ui)` |
+| 0x9300 | MachineRead | `perlin_machine_read` | [MachinePosition](#machineposition) | [MachineState](#machinestate) | server | World | Read a loaded barrel-based block owned by this plugin. Slots expose name, count and damage only `@since(10)` `@category(content)` |
+| 0x9301 | MachineWrite | `perlin_machine_write` | [MachineWriteRequest](#machinewriterequest) | - | server | World | Store up to 4096 bytes of text and optionally replace one slot. Use slot -1 for data only. Empty stack clears the slot `@since(10)` `@category(content)` |
+| 0x9302 | ChunkFeatureRegister | `perlin_chunk_feature_register` | [ChunkFeature](#chunkfeature) | - | server | World | Place deterministic structures or veins in newly generated chunks. Up to 64 attempts and 256 blocks per feature. Empty replace matches any block `@since(10)` `@category(world)` |
+| 0x9303 | ContentDimensionRegister | `perlin_content_dimension_register` | [ContentDimension](#contentdimension) | [Dimension](#dimension) | server | World | Register the fourth world during startup. Layers stack from Y -64, up to 384 blocks, followed by air. One namespaced dimension per save `@since(10)` `@category(world)` |
 
 ## Events
 
@@ -474,6 +484,11 @@ Generated from `api/*.papi` by `codegen/generate.py`. Edit the schema, not this 
 | 78 | ModChannel | [EventModChannel](#eventmodchannel) | client, server | `@since(3)` `@category(mods)` |
 | 79 | ContentAnnounced | [EventContentAnnounced](#eventcontentannounced) | client | the server sent its content list; ContentList has it `@since(3)` `@category(content)` |
 | 80 | ScreenReplaceFrame | [EventScreenReplace](#eventscreenreplace) | client | `@since(4)` `@cancellable` `@hot` `@category(ui)` |
+| 110 | BeforeHandTick | [EventTick](#eventtick) | client | Before local hand simulation reads the view model settings. `@since(10)` `@category(render)` `@hot` |
+| 111 | AfterHandTick | [EventTick](#eventtick) | client | After hand simulation. HandState now reports the latest pose. `@since(10)` `@category(render)` `@hot` |
+| 116 | AsyncTask | [AsyncWork](#asyncwork) | client | Deferred guest work on the plugin worker, serialized with other callbacks. Same host restrictions as asynchronous Frame. `@since(10)` `@category(mods)` |
+| 117 | ItemUse | [EventItemUse](#eventitemuse) | server | Validated item use in air or on a block before the default behavior `@since(10)` `@category(content)` `@cancellable` |
+| 118 | ContentActors | [EventContentActors](#eventcontentactors) | server | Snapshots of living mod actors every four ticks, dispatched in batches of at most 128. Use actor traits and navigation to implement behavior `@since(10)` `@category(entity)` |
 
 ## Enums
 
@@ -535,7 +550,7 @@ Capabilities a plugin manifest requests (flags over `u32`)
 
 (enum over `i32`)
 
-`Overworld`=0, `Nether`=1, `End`=2
+`Overworld`=0, `Nether`=1, `End`=2, `Custom`=3
 
 ### Difficulty
 
@@ -4446,6 +4461,144 @@ A render-only entity in the current client session, not a server entity. Update 
 | Field | Type | Default | Notes |
 |---|---|---|---|
 | files | list&lt;`string`&gt; |  |  |
+
+### AsyncFramesSetRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| enabled | `bool` |  |  |
+
+### AsyncWork
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| id | `u32` |  |  |
+| input | `bytes` |  |  |
+
+### AsyncTaskCancelRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| id | `u32` |  |  |
+
+### TerrainMaterial
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| match | `string` |  | Block remap syntax including * for all blocks |
+| opacity | `f32` | 1 |  |
+| fullbright | `bool` | false |  |
+
+### TerrainMaterialsSetRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| rules | list&lt;[TerrainMaterial](#terrainmaterial)&gt; |  | `@max(128)` |
+
+### MovementTuning
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| enabled | `bool` | false |  |
+| gravity | `f32` | 1 |  |
+| jump | `f32` | 1 |  |
+| speed | `f32` | 1 |  |
+| noClip | `bool` | false |  |
+
+### WidgetPatch
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| theme | `string` |  | Scene theme name in lowercase, or * |
+| id | `string` |  |  |
+| hidden | `bool` | false |  |
+| dx | `f32` | 0 |  |
+| dy | `f32` | 0 |  |
+| text | `string` |  | Non-empty replaces text runs of the identified label |
+
+### WidgetPatchesSetRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| patches | list&lt;[WidgetPatch](#widgetpatch)&gt; |  | `@max(128)` |
+
+### MachinePosition
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| dimension | [Dimension](#dimension) |  |  |
+| x | `i32` |  |  |
+| y | `i32` |  |  |
+| z | `i32` |  |  |
+
+### MachineState
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| block | `string` |  |  |
+| data | `string` |  |  |
+| slots | list&lt;[ServerItem](#serveritem)&gt; |  |  |
+
+### MachineWriteRequest
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| position | [MachinePosition](#machineposition) |  |  |
+| data | `string` |  |  |
+| slot | `i32` |  |  |
+| item | [ServerItem](#serveritem) |  |  |
+
+### FeatureBlock
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| offset | [BlockCoord](#blockcoord) |  |  |
+| block | `string` |  |  |
+
+### ChunkFeature
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| id | `string` |  |  |
+| dimension | [Dimension](#dimension) |  |  |
+| minY | `i32` |  |  |
+| maxY | `i32` |  |  |
+| attempts | `u32` |  |  |
+| chance | `f32` | 1 |  |
+| replace | `string` |  |  |
+| blocks | list&lt;[FeatureBlock](#featureblock)&gt; |  |  |
+
+### EventItemUse
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| player | `u64` |  |  |
+| item | [ServerItem](#serveritem) |  |  |
+| offhand | `bool` |  |  |
+| onBlock | `bool` |  |  |
+| position | [MachinePosition](#machineposition) |  |  |
+| face | `i32` |  |  |
+
+### DimensionLayer
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| block | `string` |  |  |
+| height | `u32` |  |  |
+
+### ContentDimension
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| id | `string` |  |  |
+| layers | list&lt;[DimensionLayer](#dimensionlayer)&gt; |  |  |
+
+### EventContentActors
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| tick | `u64` |  |  |
+| actors | list&lt;[ServerEntity](#serverentity)&gt; |  |  |
 
 ### PluginService
 

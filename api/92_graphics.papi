@@ -1,0 +1,27 @@
+# The sentinel can only be sampled, never targeted, copied or destroyed.
+const GpuWorldDepth: u32 = 0xFFFFFFFE @since(10) @doc("Sample the active single-sample world depth in the UnderHud stage with a point sampler. Query texture dimensions in the shader. Unavailable outside the world or for replacement shader packs.");
+struct TerrainMaterial @since(10) {
+    match: string @doc("Block remap syntax including * for all blocks");
+    opacity: f32 = 1;
+    fullbright: bool = false;
+}
+op TerrainMaterialsSet = 0x9200 @since(10) @hosts(client) @category(render) (rules: list<TerrainMaterial> @max(128)) @doc("First match wins. Replace own material rules; empty clears. Opacity in [0,1] applies to chunk geometry after remapping. Triggers remeshing.");
+struct MovementTuning @since(10) {
+    enabled: bool = false;
+    gravity: f32 = 1;
+    jump: f32 = 1;
+    speed: f32 = 1;
+    noClip: bool = false;
+}
+op ClientMovementTune = 0x9201 @since(10) @hosts(client) @category(player) @permission(Control) MovementTuning @doc("Bedrock local prediction only. Ground gravity, jump and movement multipliers 0..4; disabled removes override. Servers can correct movement.");
+struct WidgetPatch @since(10) {
+    theme: string @doc("Scene theme name in lowercase, or *");
+    id: string;
+    hidden: bool = false;
+    dx: f32 = 0;
+    dy: f32 = 0;
+    text: string @doc("Non-empty replaces text runs of the identified label");
+}
+op WidgetPatchesSet = 0x9202 @since(10) @hosts(client) @category(ui) @permission(Control) (patches: list<WidgetPatch> @max(128)) @doc("Replace own document and overlay widget patches. Target scene IDs. Empty clears.");
+event BeforeHandTick = 110 @since(10) @hosts(client) @category(render) @hot EventTick @doc("Before local hand simulation reads the view model settings.");
+event AfterHandTick = 111 @since(10) @hosts(client) @category(render) @hot EventTick @doc("After hand simulation. HandState now reports the latest pose.");

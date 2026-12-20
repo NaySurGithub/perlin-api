@@ -22,6 +22,21 @@ namespace perlin::anim {
 
     inline constexpr uint64_t kSelf = 0;
 
+    // Crossfade two procedural transforms for the same bone, taking the shorter arc.
+    inline Bone crossfade(const Bone& a, const Bone& b, float weight) {
+        if (a.bone != b.bone || a.blend != b.blend || weight <= 0)
+            return a;
+        if (weight >= 1)
+            return b;
+        const auto angle = [weight](float x, float y) {
+            return x + weight * std::remainder(y - x, 360.0f);
+        };
+        const auto mix = [weight](float x, float y) { return x + weight * (y - x); };
+        return {a.bone, a.blend, angle(a.rx, b.rx), angle(a.ry, b.ry), angle(a.rz, b.rz),
+                mix(a.px, b.px), mix(a.py, b.py), mix(a.pz, b.pz),
+                mix(a.sx, b.sx), mix(a.sy, b.sy), mix(a.sz, b.sz)};
+    }
+
     inline Result<void> pose(uint64_t entity, std::span<const Bone> bones, int ticks = 2) {
         abi::BonePoseData d;
         d.entity = entity;

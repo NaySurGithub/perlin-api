@@ -131,6 +131,10 @@ namespace perlin::abi::host {
         virtual Result<ServerActorEffectsGetResponse> OpServerActorEffectsGet(Ctx&, const ServerActorEffectsGetRequest&) { return std::unexpected(Status::Unavailable); }
         virtual Result<void> OpServerActorEffectSet(Ctx&, const ServerActorEffectSetRequest&) { return std::unexpected(Status::Unavailable); }
         virtual Result<void> OpServerActorEffectsClear(Ctx&, const ServerActorEffectsClearRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<MachineState> OpMachineRead(Ctx&, const MachinePosition&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpMachineWrite(Ctx&, const MachineWriteRequest&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<void> OpChunkFeatureRegister(Ctx&, const ChunkFeature&) { return std::unexpected(Status::Unavailable); }
+        virtual Result<Dimension> OpContentDimensionRegister(Ctx&, const ContentDimension&) { return std::unexpected(Status::Unavailable); }
 
         void Bind(OpTable<Ctx>& table) {
             table.template Handle<Op::Log>([this](Ctx& c, const LogRequest& r) { return OpLog(c, r); });
@@ -258,6 +262,10 @@ namespace perlin::abi::host {
             table.template Handle<Op::ServerActorEffectsGet>([this](Ctx& c, const ServerActorEffectsGetRequest& r) { return OpServerActorEffectsGet(c, r); });
             table.template Handle<Op::ServerActorEffectSet>([this](Ctx& c, const ServerActorEffectSetRequest& r) { return OpServerActorEffectSet(c, r); });
             table.template Handle<Op::ServerActorEffectsClear>([this](Ctx& c, const ServerActorEffectsClearRequest& r) { return OpServerActorEffectsClear(c, r); });
+            table.template Handle<Op::MachineRead>([this](Ctx& c, const MachinePosition& r) { return OpMachineRead(c, r); });
+            table.template Handle<Op::MachineWrite>([this](Ctx& c, const MachineWriteRequest& r) { return OpMachineWrite(c, r); });
+            table.template Handle<Op::ChunkFeatureRegister>([this](Ctx& c, const ChunkFeature& r) { return OpChunkFeatureRegister(c, r); });
+            table.template Handle<Op::ContentDimensionRegister>([this](Ctx& c, const ContentDimension& r) { return OpContentDimensionRegister(c, r); });
         }
     };
 }

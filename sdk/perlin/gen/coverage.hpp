@@ -275,6 +275,12 @@ inline constexpr std::uint32_t kClientOps[] = {
     0x8613,
     0x8614,
     0x8620,
+    0x9100,
+    0x9101,
+    0x9102,
+    0x9200,
+    0x9201,
+    0x9202,
 };
 inline constexpr std::uint32_t kClientEvents[] = {
     1,
@@ -332,6 +338,9 @@ inline constexpr std::uint32_t kClientEvents[] = {
     78,
     79,
     80,
+    110,
+    111,
+    116,
 };
 
 inline constexpr std::uint32_t kServerOps[] = {
@@ -460,6 +469,10 @@ inline constexpr std::uint32_t kServerOps[] = {
     0x8634,
     0x8635,
     0x8636,
+    0x9300,
+    0x9301,
+    0x9302,
+    0x9303,
 };
 inline constexpr std::uint32_t kServerEvents[] = {
     1,
@@ -499,6 +512,8 @@ inline constexpr std::uint32_t kServerEvents[] = {
     73,
     77,
     78,
+    117,
+    118,
 };
 
 }

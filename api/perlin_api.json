@@ -1,6 +1,6 @@
 {
  "api": "perlin",
- "version": 9,
+ "version": 10,
  "tags": [
   {
    "name": "doc",
@@ -174,8 +174,8 @@
    "type": "u32",
    "value": {
     "kind": "int",
-    "value": 9,
-    "text": "9"
+    "value": 10,
+    "text": "10"
    },
    "tags": [
     {
@@ -499,6 +499,29 @@
     "text": "48"
    },
    "tags": []
+  },
+  {
+   "name": "GpuWorldDepth",
+   "type": "u32",
+   "value": {
+    "kind": "int",
+    "value": 4294967294,
+    "text": "0xFFFFFFFE"
+   },
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Sample the active single-sample world depth in the UnderHud stage with a point sampler. Query texture dimensions in the shader. Unavailable outside the world or for replacement shader packs."
+     ]
+    }
+   ]
   }
  ],
  "enums": [
@@ -1040,6 +1063,18 @@
      "name": "End",
      "value": 2,
      "tags": []
+    },
+    {
+     "name": "Custom",
+     "value": 3,
+     "tags": [
+      {
+       "name": "since",
+       "args": [
+        10
+       ]
+      }
+     ]
     }
    ]
   },
@@ -21970,6 +22005,636 @@
    ]
   },
   {
+   "name": "AsyncFramesSetRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "enabled",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "AsyncWork",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "id",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "input",
+     "type": "bytes",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "AsyncTaskCancelRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "id",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "TerrainMaterial",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "match",
+     "type": "string",
+     "default": null,
+     "tags": [
+      {
+       "name": "doc",
+       "args": [
+        "Block remap syntax including * for all blocks"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "opacity",
+     "type": "f32",
+     "default": {
+      "kind": "int",
+      "value": 1,
+      "text": "1"
+     },
+     "tags": []
+    },
+    {
+     "name": "fullbright",
+     "type": "bool",
+     "default": {
+      "kind": "bool",
+      "value": false,
+      "text": "false"
+     },
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "TerrainMaterialsSetRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "rules",
+     "type": {
+      "generic": "list",
+      "args": [
+       "TerrainMaterial"
+      ]
+     },
+     "default": null,
+     "tags": [
+      {
+       "name": "max",
+       "args": [
+        128
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MovementTuning",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "enabled",
+     "type": "bool",
+     "default": {
+      "kind": "bool",
+      "value": false,
+      "text": "false"
+     },
+     "tags": []
+    },
+    {
+     "name": "gravity",
+     "type": "f32",
+     "default": {
+      "kind": "int",
+      "value": 1,
+      "text": "1"
+     },
+     "tags": []
+    },
+    {
+     "name": "jump",
+     "type": "f32",
+     "default": {
+      "kind": "int",
+      "value": 1,
+      "text": "1"
+     },
+     "tags": []
+    },
+    {
+     "name": "speed",
+     "type": "f32",
+     "default": {
+      "kind": "int",
+      "value": 1,
+      "text": "1"
+     },
+     "tags": []
+    },
+    {
+     "name": "noClip",
+     "type": "bool",
+     "default": {
+      "kind": "bool",
+      "value": false,
+      "text": "false"
+     },
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "WidgetPatch",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "theme",
+     "type": "string",
+     "default": null,
+     "tags": [
+      {
+       "name": "doc",
+       "args": [
+        "Scene theme name in lowercase, or *"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "id",
+     "type": "string",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "hidden",
+     "type": "bool",
+     "default": {
+      "kind": "bool",
+      "value": false,
+      "text": "false"
+     },
+     "tags": []
+    },
+    {
+     "name": "dx",
+     "type": "f32",
+     "default": {
+      "kind": "int",
+      "value": 0,
+      "text": "0"
+     },
+     "tags": []
+    },
+    {
+     "name": "dy",
+     "type": "f32",
+     "default": {
+      "kind": "int",
+      "value": 0,
+      "text": "0"
+     },
+     "tags": []
+    },
+    {
+     "name": "text",
+     "type": "string",
+     "default": null,
+     "tags": [
+      {
+       "name": "doc",
+       "args": [
+        "Non-empty replaces text runs of the identified label"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "WidgetPatchesSetRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "patches",
+     "type": {
+      "generic": "list",
+      "args": [
+       "WidgetPatch"
+      ]
+     },
+     "default": null,
+     "tags": [
+      {
+       "name": "max",
+       "args": [
+        128
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MachinePosition",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "dimension",
+     "type": "Dimension",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "x",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "y",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "z",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "MachineState",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "block",
+     "type": "string",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "data",
+     "type": "string",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "slots",
+     "type": {
+      "generic": "list",
+      "args": [
+       "ServerItem"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "MachineWriteRequest",
+   "synthetic": true,
+   "tags": [],
+   "fields": [
+    {
+     "name": "position",
+     "type": "MachinePosition",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "data",
+     "type": "string",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "slot",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "item",
+     "type": "ServerItem",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "FeatureBlock",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "offset",
+     "type": "BlockCoord",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "block",
+     "type": "string",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ChunkFeature",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "id",
+     "type": "string",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "dimension",
+     "type": "Dimension",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "minY",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "maxY",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "attempts",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "chance",
+     "type": "f32",
+     "default": {
+      "kind": "int",
+      "value": 1,
+      "text": "1"
+     },
+     "tags": []
+    },
+    {
+     "name": "replace",
+     "type": "string",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "blocks",
+     "type": {
+      "generic": "list",
+      "args": [
+       "FeatureBlock"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "EventItemUse",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "player",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "item",
+     "type": "ServerItem",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "offhand",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "onBlock",
+     "type": "bool",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "position",
+     "type": "MachinePosition",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "face",
+     "type": "i32",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "DimensionLayer",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "block",
+     "type": "string",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "height",
+     "type": "u32",
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "ContentDimension",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "id",
+     "type": "string",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "layers",
+     "type": {
+      "generic": "list",
+      "args": [
+       "DimensionLayer"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
+   "name": "EventContentActors",
+   "synthetic": false,
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "name": "tick",
+     "type": "u64",
+     "default": null,
+     "tags": []
+    },
+    {
+     "name": "actors",
+     "type": {
+      "generic": "list",
+      "args": [
+       "ServerEntity"
+      ]
+     },
+     "default": null,
+     "tags": []
+    }
+   ]
+  },
+  {
    "name": "PluginService",
    "synthetic": false,
    "tags": [
@@ -36545,6 +37210,414 @@
      ]
     }
    ]
+  },
+  {
+   "name": "AsyncFramesSet",
+   "id": 37120,
+   "request": "AsyncFramesSetRequest",
+   "response": null,
+   "hosts": [
+    "client"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "mods"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Run Frame without waiting on the rendering thread. Snapshot reads and retained UI/gfx submissions only. Missed frames accumulate dt."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "AsyncTaskSubmit",
+   "id": 37121,
+   "request": "AsyncWork",
+   "response": null,
+   "hosts": [
+    "client"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "mods"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Queue an AsyncTask callback for arbitrary guest computation. Up to 16 queued tasks per plugin, nonzero unique queued ID, 64 KiB input each."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "AsyncTaskCancel",
+   "id": 37122,
+   "request": "AsyncTaskCancelRequest",
+   "response": null,
+   "hosts": [
+    "client"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "mods"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Remove a queued AsyncTask before it starts."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TerrainMaterialsSet",
+   "id": 37376,
+   "request": "TerrainMaterialsSetRequest",
+   "response": null,
+   "hosts": [
+    "client"
+   ],
+   "permissions": [],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "render"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "First match wins. Replace own material rules; empty clears. Opacity in [0,1] applies to chunk geometry after remapping. Triggers remeshing."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ClientMovementTune",
+   "id": 37377,
+   "request": "MovementTuning",
+   "response": null,
+   "hosts": [
+    "client"
+   ],
+   "permissions": [
+    "Control"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "player"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "Control"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Bedrock local prediction only. Ground gravity, jump and movement multipliers 0..4; disabled removes override. Servers can correct movement."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "WidgetPatchesSet",
+   "id": 37378,
+   "request": "WidgetPatchesSetRequest",
+   "response": null,
+   "hosts": [
+    "client"
+   ],
+   "permissions": [
+    "Control"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "ui"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "Control"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Replace own document and overlay widget patches. Target scene IDs. Empty clears."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MachineRead",
+   "id": 37632,
+   "request": "MachinePosition",
+   "response": "MachineState",
+   "hosts": [
+    "server"
+   ],
+   "permissions": [
+    "World"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "World"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "content"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Read a loaded barrel-based block owned by this plugin. Slots expose name, count and damage only"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "MachineWrite",
+   "id": 37633,
+   "request": "MachineWriteRequest",
+   "response": null,
+   "hosts": [
+    "server"
+   ],
+   "permissions": [
+    "World"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "World"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "content"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Store up to 4096 bytes of text and optionally replace one slot. Use slot -1 for data only. Empty stack clears the slot"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ChunkFeatureRegister",
+   "id": 37634,
+   "request": "ChunkFeature",
+   "response": null,
+   "hosts": [
+    "server"
+   ],
+   "permissions": [
+    "World"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "World"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "world"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Place deterministic structures or veins in newly generated chunks. Up to 64 attempts and 256 blocks per feature. Empty replace matches any block"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ContentDimensionRegister",
+   "id": 37635,
+   "request": "ContentDimension",
+   "response": "Dimension",
+   "hosts": [
+    "server"
+   ],
+   "permissions": [
+    "World"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "permission",
+     "args": [
+      "World"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "world"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Register the fourth world during startup. Layers stack from Y -64, up to 384 blocks, followed by air. One namespaced dimension per save"
+     ]
+    }
+   ]
   }
  ],
  "events": [
@@ -38122,6 +39195,188 @@
      "name": "category",
      "args": [
       "ui"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BeforeHandTick",
+   "id": 110,
+   "payload": "EventTick",
+   "hosts": [
+    "client"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "render"
+     ]
+    },
+    {
+     "name": "hot",
+     "args": []
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Before local hand simulation reads the view model settings."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "AfterHandTick",
+   "id": 111,
+   "payload": "EventTick",
+   "hosts": [
+    "client"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "render"
+     ]
+    },
+    {
+     "name": "hot",
+     "args": []
+    },
+    {
+     "name": "doc",
+     "args": [
+      "After hand simulation. HandState now reports the latest pose."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "AsyncTask",
+   "id": 116,
+   "payload": "AsyncWork",
+   "hosts": [
+    "client"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "client"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "mods"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Deferred guest work on the plugin worker, serialized with other callbacks. Same host restrictions as asynchronous Frame."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ItemUse",
+   "id": 117,
+   "payload": "EventItemUse",
+   "hosts": [
+    "server"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "content"
+     ]
+    },
+    {
+     "name": "cancellable",
+     "args": []
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Validated item use in air or on a block before the default behavior"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ContentActors",
+   "id": 118,
+   "payload": "EventContentActors",
+   "hosts": [
+    "server"
+   ],
+   "tags": [
+    {
+     "name": "since",
+     "args": [
+      10
+     ]
+    },
+    {
+     "name": "hosts",
+     "args": [
+      "server"
+     ]
+    },
+    {
+     "name": "category",
+     "args": [
+      "entity"
+     ]
+    },
+    {
+     "name": "doc",
+     "args": [
+      "Snapshots of living mod actors every four ticks, dispatched in batches of at most 128. Use actor traits and navigation to implement behavior"
      ]
     }
    ]

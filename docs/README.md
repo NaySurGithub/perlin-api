@@ -8,6 +8,8 @@
 | [Manifest and permissions](manifest.md) | `name.json`, permissions and approval, the sandbox |
 | [Settings](settings.md) | Declaring settings in the manifest and reading them in code |
 | [Client hooks](hooks.md) | Messaging other mods and ordering handlers |
+| [Revision 10](REVISION10.md) | Content registration, machines, dimensions, actor behaviors and dependencies |
+| [Background callbacks](background.md) | Nonblocking frames, queued guest tasks, read-only snapshots and the shared CPU budget |
 | [Graphics and input](graphics-and-input.md) | Drawing with your own renderer, raw input |
 | [Drawing with the GPU](gpu.md) | The `gpu` permission: shader packs, buffers, textures, pipelines and command streams that draw under or over the HUD; blur, custom fonts, compute |
 | [Camera, block rendering and animation](camera-blocks-animation.md) | Freelook and freecam, x-ray and block remapping, bone poses, emotes, animation packs, faster gfx (revision 2) |

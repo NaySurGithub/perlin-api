@@ -364,6 +364,10 @@ namespace perlin::gpu {
             return *this;
         }
 
+        Commands& world_depth(uint32_t slot) {
+            return texture(slot, abi::kGpuWorldDepth);
+        }
+
         Commands& storage(uint32_t binding, uint32_t resource) {
             w_.add(stream::Cmd::BindStorage, stream::BindStorage{binding, resource});
             return *this;

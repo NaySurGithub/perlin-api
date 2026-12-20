@@ -1,0 +1,23 @@
+struct MachinePosition @since(10) { dimension: Dimension; x: i32; y: i32; z: i32; }
+struct MachineState @since(10) { block: string; data: string; slots: list<ServerItem>; }
+op MachineRead = 0x9300 @since(10) @hosts(server) @permission(World) @category(content) MachinePosition -> MachineState @doc("Read a loaded barrel-based block owned by this plugin. Slots expose name, count and damage only");
+op MachineWrite = 0x9301 @since(10) @hosts(server) @permission(World) @category(content) (position: MachinePosition, data: string, slot: i32, item: ServerItem) @doc("Store up to 4096 bytes of text and optionally replace one slot. Use slot -1 for data only. Empty stack clears the slot");
+struct FeatureBlock @since(10) { offset: BlockCoord; block: string; }
+struct ChunkFeature @since(10) {
+    id: string;
+    dimension: Dimension;
+    minY: i32;
+    maxY: i32;
+    attempts: u32;
+    chance: f32 = 1;
+    replace: string;
+    blocks: list<FeatureBlock>;
+}
+op ChunkFeatureRegister = 0x9302 @since(10) @hosts(server) @permission(World) @category(world) ChunkFeature @doc("Place deterministic structures or veins in newly generated chunks. Up to 64 attempts and 256 blocks per feature. Empty replace matches any block");
+struct EventItemUse @since(10) { player: u64; item: ServerItem; offhand: bool; onBlock: bool; position: MachinePosition; face: i32; }
+event ItemUse = 117 @since(10) @hosts(server) @category(content) @cancellable EventItemUse @doc("Validated item use in air or on a block before the default behavior");
+struct DimensionLayer @since(10) { block: string; height: u32; }
+struct ContentDimension @since(10) { id: string; layers: list<DimensionLayer>; }
+op ContentDimensionRegister = 0x9303 @since(10) @hosts(server) @permission(World) @category(world) ContentDimension -> Dimension @doc("Register the fourth world during startup. Layers stack from Y -64, up to 384 blocks, followed by air. One namespaced dimension per save");
+struct EventContentActors @since(10) { tick: u64; actors: list<ServerEntity>; }
+event ContentActors = 118 @since(10) @hosts(server) @category(entity) EventContentActors @doc("Snapshots of living mod actors every four ticks, dispatched in batches of at most 128. Use actor traits and navigation to implement behavior");

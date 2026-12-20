@@ -81,4 +81,9 @@ namespace perlin::event {
     using ModChannel = EventTag<abi::Event::ModChannel>;
     using ContentAnnounced = EventTag<abi::Event::ContentAnnounced>;
     using ScreenReplaceFrame = EventTag<abi::Event::ScreenReplaceFrame>;
+    using BeforeHandTick = EventTag<abi::Event::BeforeHandTick>;
+    using AfterHandTick = EventTag<abi::Event::AfterHandTick>;
+    using AsyncTask = EventTag<abi::Event::AsyncTask>;
+    using ItemUse = EventTag<abi::Event::ItemUse>;
+    using ContentActors = EventTag<abi::Event::ContentActors>;
 }
