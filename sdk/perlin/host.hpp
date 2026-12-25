@@ -150,10 +150,11 @@ namespace perlin::abi::host {
         }
     }
 
-    inline bool RequestMatchesSchema(Op op, std::span<const uint8_t> bytes) {
-        return detail::MatchesSchema<false>(op, bytes, std::make_index_sequence<kAllOps.size()>{});
+    // Templates, so that only the files that call them build a decoder for every operation.
+    template <bool Response = false> bool RequestMatchesSchema(Op op, std::span<const uint8_t> bytes) {
+        return detail::MatchesSchema<Response>(op, bytes, std::make_index_sequence<kAllOps.size()>{});
     }
-    inline bool ResponseMatchesSchema(Op op, std::span<const uint8_t> bytes) {
-        return detail::MatchesSchema<true>(op, bytes, std::make_index_sequence<kAllOps.size()>{});
+    template <bool Response = true> bool ResponseMatchesSchema(Op op, std::span<const uint8_t> bytes) {
+        return detail::MatchesSchema<Response>(op, bytes, std::make_index_sequence<kAllOps.size()>{});
     }
 }
